@@ -16,7 +16,7 @@ import com.example.tudasudamaps.ui.theme.home.PlaceCard
 fun FavoritesScreen(appState: AppState) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (appState.favoritePlaces.isEmpty()) {

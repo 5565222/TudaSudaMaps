@@ -17,6 +17,6 @@ fun RouteScreen(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Text("A* маршрут — в разработке")
+        Text("Раздел карты — в разработке")
     }
 }

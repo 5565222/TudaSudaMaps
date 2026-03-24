@@ -1,89 +1,62 @@
-// ml/DigitRecognizer.kt
 package com.example.tudasudamaps.ml
 
 import android.content.Context
+import android.graphics.Bitmap
 import org.tensorflow.lite.Interpreter
-import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.nio.channels.FileChannel
 
 class DigitRecognizer(context: Context) {
 
-    // Interpreter — движок который запускает нейронку
     private val interpreter: Interpreter
 
-    // размер поля по ТЗ — 50x50 пикселей
-    private val inputSize = 50
-
     init {
-        // загружаем модель из res/raw при создании объекта
-        interpreter = Interpreter(loadModelFile(context))
+        val model = context.assets.open("digit_recognizer.tflite")
+            .readBytes()
+        val buffer = ByteBuffer.allocateDirect(model.size).apply {
+            order(ByteOrder.nativeOrder())
+            put(model)
+        }
+        interpreter = Interpreter(buffer)
     }
 
-    // загрузка .tflite файла из ресурсов
-    private fun loadModelFile(context: Context): ByteBuffer {
-        // открываем файл из res/raw
-        val fileDescriptor = context.resources.openRawResourceFd(
-            R.raw.digit_recognizer
-        )
-        val inputStream = FileInputStream(fileDescriptor.fileDescriptor)
-        val fileChannel = inputStream.channel
+    fun predict(bitmap: Bitmap): Int {
+        val scaled = Bitmap.createScaledBitmap(bitmap, 50, 50, true)
+        val centered = centerDigit(scaled)
 
-        val startOffset = fileDescriptor.startOffset
-        val declaredLength = fileDescriptor.declaredLength
-
-        // mapReadOnly — загружаем файл в память как ByteBuffer
-        return fileChannel.map(
-            FileChannel.MapMode.READ_ONLY,
-            startOffset,
-            declaredLength
-        )
-    }
-
-    // главный метод — принимает пиксели 50x50, возвращает цифру 0-9
-    fun recognize(pixels: Array<FloatArray>): Int {
-        // ByteBuffer для входных данных
-        // 4 байта на каждый float * 50 * 50 пикселей
-        val inputBuffer = ByteBuffer.allocateDirect(4 * inputSize * inputSize)
-        inputBuffer.order(ByteOrder.nativeOrder())  // порядок байт под процессор
-
-        // заполняем буфер пикселями
-        // pixels[y][x] — двумерный массив, 0.0f = белый, 1.0f = чёрный
-        for (y in 0 until inputSize) {
-            for (x in 0 until inputSize) {
-                inputBuffer.putFloat(pixels[y][x])
+        val input = ByteBuffer.allocateDirect(1 * 50 * 50 * 1 * 4).apply {
+            order(ByteOrder.nativeOrder())
+            for (y in 0 until 50) {
+                for (x in 0 until 50) {
+                    val pixel = centered.getPixel(x, y) and 0xFF
+                    putFloat(if (pixel < 128) 1f else 0f)
+                }
             }
         }
 
-        // выходной буфер — 10 вероятностей для цифр 0-9
-        // Array(1) — батч размером 1 (одна картинка)
-        val outputBuffer = Array(1) { FloatArray(10) }
+        val output = Array(1) { FloatArray(10) }
+        interpreter.run(input, output)
 
-        // запускаем нейронку
-        interpreter.run(inputBuffer, outputBuffer)
-
-        // outputBuffer[0] — массив из 10 вероятностей
-        // indexOfMax — находим индекс максимальной вероятности
-        // индекс = цифра (индекс 3 = цифра 3)
-        return outputBuffer[0].indexOfMax()
+        return output[0].indices.maxByOrNull { output[0][it] } ?: 0
     }
 
-    // освобождаем ресурсы когда объект больше не нужен
-    fun close() {
-        interpreter.close()
-    }
-}
-
-// extension функция на FloatArray — находит индекс максимального элемента
-private fun FloatArray.indexOfMax(): Int {
-    var maxIndex = 0
-    var maxValue = this[0]
-    for (i in 1 until size) {
-        if (this[i] > maxValue) {
-            maxValue = this[i]
-            maxIndex = i
+    private fun centerDigit(src: Bitmap): Bitmap {
+        var minX = 50; var maxX = 0; var minY = 50; var maxY = 0
+        for (y in 0 until 50) for (x in 0 until 50) {
+            if ((src.getPixel(x, y) and 0xFF) < 128) {
+                if (x < minX) minX = x; if (x > maxX) maxX = x
+                if (y < minY) minY = y; if (y > maxY) maxY = y
+            }
         }
+        if (minX > maxX) return src
+
+        val result = Bitmap.createBitmap(50, 50, Bitmap.Config.ARGB_8888)
+        result.eraseColor(android.graphics.Color.WHITE)
+        val crop = Bitmap.createBitmap(src, minX, minY, maxX - minX + 1, maxY - minY + 1)
+        val scaled44 = Bitmap.createScaledBitmap(crop, 44, 44, true)
+        android.graphics.Canvas(result).drawBitmap(scaled44, 3f, 3f, null)
+        return result
     }
-    return maxIndex
+
+    fun close() = interpreter.close()
 }

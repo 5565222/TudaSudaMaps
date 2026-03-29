@@ -6,5 +6,5 @@ enum class AppDestinations(
 ) {
     HOME("Главная", R.drawable.ic_home),
     FAVORITES("Избранное", R.drawable.ic_favorite),
-    PROFILE("Места списком", R.drawable.ic_account_box),
+    PROFILE("Профиль", R.drawable.ic_account_box),
 }

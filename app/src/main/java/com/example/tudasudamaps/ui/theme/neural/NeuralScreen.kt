@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -37,7 +36,6 @@ import androidx.compose.ui.unit.sp
 import com.example.tudasudamaps.ml.DigitRecognizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val GRID_SIZE = 50
@@ -110,7 +108,6 @@ fun NeuralScreen(onBack: () -> Unit) {
     fun triggerRecognition() {
         recognizeJob?.cancel()
         recognizeJob = scope.launch {
-            delay(200)
             val floatPixels = Array(GRID_SIZE) { y ->
                 FloatArray(GRID_SIZE) { x -> if (pixels[y][x]) 1.0f else 0.0f }
             }
@@ -253,26 +250,6 @@ fun NeuralScreen(onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Button(
-                onClick = {
-                    recognizeJob?.cancel()
-                    val floatPixels = Array(GRID_SIZE) { y ->
-                        FloatArray(GRID_SIZE) { x -> if (pixels[y][x]) 1.0f else 0.0f }
-                    }
-                    val bitmap = Bitmap.createBitmap(GRID_SIZE, GRID_SIZE, Bitmap.Config.ARGB_8888)
-                    for (y in 0 until GRID_SIZE) {
-                        for (x in 0 until GRID_SIZE) {
-                            val color = if (pixels[y][x]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
-                            bitmap.setPixel(x, y, color)
-                        }
-                    }
-                    val result = recognizer.predict(bitmap)
-                    recognizedDigit = result
-                },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Распознать")
-            }
 
             OutlinedButton(
                 onClick = { clearCanvas() },

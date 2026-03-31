@@ -1,5 +1,6 @@
 package com.example.tudasudamaps.ui.theme.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 import com.example.tudasudamaps.models.FoodPlace
 import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.ErrorRed
@@ -37,6 +39,7 @@ import com.example.tudasudamaps.ui.theme.SuccessGreen
 @Composable
 fun HomeScreen(
     appState: AppState,
+    navController: NavHostController,
     onNavigateToRoute: () -> Unit,
     onNavigateToFood: () -> Unit,
     onNavigateToCoworking: () -> Unit,
@@ -52,45 +55,26 @@ fun HomeScreen(
                 value = appState.searchQuery,
                 onValueChange = { appState.updateSearchQuery(it) },
                 placeholder = { Text("Найти заведение...") },
-                leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = null)
-                },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
         }
-
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
-                    onClick = onNavigateToRoute,
-                    modifier = Modifier.weight(1f)
-                ) { Text("Карта") }
-
-                Button(
-                    onClick = onNavigateToFood,
-                    modifier = Modifier.weight(1f)
-                ) { Text("Обед") }
-
-                Button(
-                    onClick = onNavigateToCoworking,
-                    modifier = Modifier.weight(1f)
-                ) { Text("Учёба") }
+                Button(onClick = onNavigateToRoute, modifier = Modifier.weight(1f)) { Text("Карта") }
+                Button(onClick = onNavigateToFood, modifier = Modifier.weight(1f)) { Text("Обед") }
+                Button(onClick = onNavigateToCoworking, modifier = Modifier.weight(1f)) { Text("Учёба") }
             }
         }
-
         item {
-            Button(
-                onClick = onNavigateToNeural,
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Button(onClick = onNavigateToNeural, modifier = Modifier.fillMaxWidth()) {
                 Text("Оставить оценку заведению")
             }
         }
-
         item {
             Text(
                 text = "Заведения",
@@ -99,14 +83,11 @@ fun HomeScreen(
                 color = MaterialTheme.colorScheme.onBackground
             )
         }
-
-        items(
-            items = appState.filteredPlaces,
-            key = { it.id }
-        ) { place ->
+        items(items = appState.filteredPlaces, key = { it.id }) { place ->
             PlaceCard(
                 place = place,
-                onFavoriteClick = { appState.redactFavorite(place.id) }
+                onFavoriteClick = { appState.redactFavorite(place.id) },
+                onClick = { navController.navigate("place_detail/${place.id}") }
             )
         }
     }
@@ -115,61 +96,35 @@ fun HomeScreen(
 @Composable
 fun PlaceCard(
     place: FoodPlace,
-    onFavoriteClick: () -> Unit
+    onFavoriteClick: () -> Unit,
+    onClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = place.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Text(place.name, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = place.menu.joinToString(", "),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "${place.openHour}:00 — ${place.closeHour}:00",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                val (openHour, closeHour) = place.getCurrentHours()
+                Text("${openHour}:00 — ${closeHour}:00",
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (place.hasDisposableWare) {
-                    Text(
-                        text = "Одноразовая посуда",
-                        fontSize = 11.sp,
-                        color = SuccessGreen
-                    )
+                    Text("Одноразовая посуда", fontSize = 11.sp, color = SuccessGreen)
                 }
             }
-
             IconButton(onClick = onFavoriteClick) {
                 Icon(
-                    imageVector = if (place.isFavorite)
-                        Icons.Default.Favorite
-                    else
-                        Icons.Default.FavoriteBorder,
+                    imageVector = if (place.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                     contentDescription = "Избранное",
-                    tint = if (place.isFavorite)
-                        ErrorRed
-                    else
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = if (place.isFavorite) ErrorRed else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

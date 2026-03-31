@@ -108,9 +108,6 @@ fun NeuralScreen(onBack: () -> Unit) {
     fun triggerRecognition() {
         recognizeJob?.cancel()
         recognizeJob = scope.launch {
-            val floatPixels = Array(GRID_SIZE) { y ->
-                FloatArray(GRID_SIZE) { x -> if (pixels[y][x]) 1.0f else 0.0f }
-            }
             val bitmap = Bitmap.createBitmap(GRID_SIZE, GRID_SIZE, Bitmap.Config.ARGB_8888)
             for (y in 0 until GRID_SIZE) {
                 for (x in 0 until GRID_SIZE) {
@@ -118,15 +115,14 @@ fun NeuralScreen(onBack: () -> Unit) {
                     bitmap.setPixel(x, y, color)
                 }
             }
-            val result = recognizer.predict(bitmap)
-            recognizedDigit = result
+            recognizedDigit = recognizer.predict(bitmap)
         }
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -199,11 +195,7 @@ fun NeuralScreen(onBack: () -> Unit) {
                 val cellW = size.width / GRID_SIZE
                 val cellH = size.height / GRID_SIZE
 
-                drawRect(
-                    color = backgroundColor,
-                    topLeft = Offset.Zero,
-                    size = size
-                )
+                drawRect(color = backgroundColor, topLeft = Offset.Zero, size = size)
 
                 for (y in 0 until GRID_SIZE) {
                     for (x in 0 until GRID_SIZE) {
@@ -250,7 +242,6 @@ fun NeuralScreen(onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-
             OutlinedButton(
                 onClick = { clearCanvas() },
                 modifier = Modifier.weight(1f)

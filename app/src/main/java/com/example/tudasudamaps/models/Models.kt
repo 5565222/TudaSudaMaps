@@ -25,13 +25,28 @@ data class FoodPlace(
     val name: String,
     val x: Int,
     val y: Int,
-    val openHour: Int,
-    val closeHour: Int,
+    val weekdayOpen: Int,
+    val weekdayClose: Int,
+    val weekendOpen: Int,
+    val weekendClose: Int,
     val menu: List<String>,
     val priceLevel: PriceLevel = PriceLevel.Medium,
     val isFavorite: Boolean = false,
     val hasDisposableWare: Boolean = false
-)
+) {
+    fun getCurrentHours(): Pair<Int, Int> {
+        val calendar = java.util.Calendar.getInstance()
+        val dayOfWeek = calendar.get(java.util.Calendar.DAY_OF_WEEK)
+        val isWeekend = dayOfWeek == java.util.Calendar.SATURDAY ||
+                dayOfWeek == java.util.Calendar.SUNDAY
+
+        return if (isWeekend) {
+            Pair(weekendOpen, weekendClose)
+        } else {
+            Pair(weekdayOpen, weekdayClose)
+        }
+    }
+}
 
 enum class PriceLevel {
     Low,
@@ -64,5 +79,4 @@ data class FoodItem(
     val name: String,
     val price: Int,
     val idFoodPlace: List<Int>
-) {
-}
+)

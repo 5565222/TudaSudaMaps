@@ -24,10 +24,7 @@ fun FavoritesScreen(appState: AppState, navController: NavHostController) {
             item { Text("Нет избранных заведений") }
         }
 
-        items(
-            items = appState.favoritePlaces,
-            key = { it.id }
-        ) { place ->
+        items(items = appState.favoritePlaces, key = { it.id }) { place ->
             PlaceCard(
                 place = place,
                 onFavoriteClick = { appState.redactFavorite(place.id) },

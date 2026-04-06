@@ -21,10 +21,17 @@ object Routes {
     const val FOOD = "food"
     const val COWORKING = "coworking"
     const val NEURAL = "neural"
-    const val MAP = "map?targetX={targetX}&targetY={targetY}"
+    const val MAP = "map?targetX={targetX}&targetY={targetY}&waypointsX={waypointsX}&waypointsY={waypointsY}"
     const val MAP_BASE = "map"
-    fun mapWithTarget(x: Int, y: Int) = "map?targetX=$x&targetY=$y"
     const val PLACE_DETAIL = "place_detail/{placeId}"
+
+    fun mapWithTarget(x: Int, y: Int) = "map?targetX=$x&targetY=$y&waypointsX=&waypointsY="
+
+    fun mapWithWaypoints(waypointsX: List<Int>, waypointsY: List<Int>): String {
+        val wx = waypointsX.joinToString(",")
+        val wy = waypointsY.joinToString(",")
+        return "map?targetX=-1&targetY=-1&waypointsX=$wx&waypointsY=$wy"
+    }
 }
 
 @Composable
@@ -56,15 +63,30 @@ fun AppNavigation(
                 navArgument("targetY") {
                     type = NavType.IntType
                     defaultValue = -1
+                },
+                navArgument("waypointsX") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+                navArgument("waypointsY") {
+                    type = NavType.StringType
+                    defaultValue = ""
                 }
             )
         ) { backStackEntry ->
             val tx = backStackEntry.arguments?.getInt("targetX") ?: -1
             val ty = backStackEntry.arguments?.getInt("targetY") ?: -1
+            val wxStr = backStackEntry.arguments?.getString("waypointsX") ?: ""
+            val wyStr = backStackEntry.arguments?.getString("waypointsY") ?: ""
+            val waypointsX = if (wxStr.isNotEmpty()) wxStr.split(",").mapNotNull { it.toIntOrNull() } else emptyList()
+            val waypointsY = if (wyStr.isNotEmpty()) wyStr.split(",").mapNotNull { it.toIntOrNull() } else emptyList()
             MapScreen(
+                appState = appState,
                 onBack = { navController.popBackStack() },
                 targetX = tx,
-                targetY = ty
+                targetY = ty,
+                waypointsX = waypointsX,
+                waypointsY = waypointsY
             )
         }
         composable(Routes.ROUTE) {
@@ -76,7 +98,10 @@ fun AppNavigation(
         composable(Routes.FOOD) {
             FoodScreen(
                 appState = appState,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onNavigateToMap = { waypointsX, waypointsY ->
+                    navController.navigate(Routes.mapWithWaypoints(waypointsX, waypointsY))
+                }
             )
         }
         composable(Routes.COWORKING) {
@@ -91,8 +116,7 @@ fun AppNavigation(
             )
         }
         composable(Routes.PLACE_DETAIL) { backStackEntry ->
-            val placeId = backStackEntry.arguments
-                ?.getString("placeId")?.toIntOrNull()
+            val placeId = backStackEntry.arguments?.getString("placeId")?.toIntOrNull()
             val place = appState.places.find { it.id == placeId }
             PlaceDetailScreen(
                 place = place,

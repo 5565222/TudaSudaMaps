@@ -58,7 +58,7 @@ import kotlinx.coroutines.withContext
 import java.util.LinkedList
 
 private const val METERS_PER_PIXEL = 1f
-private const val WALK_SPEED_MPS = 1.67f
+private const val WALK_SPEED_MPS = 1.389f
 
 private fun isBlocked(r: Int, g: Int, b: Int): Boolean {
     if (g > r + 15 && g > b + 15 && g > 140) return true

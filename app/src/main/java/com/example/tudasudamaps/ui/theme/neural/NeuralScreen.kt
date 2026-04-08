@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.tudasudamaps.ml.DigitRecognizer
+import com.example.tudasudamaps.state.AppState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -41,7 +42,7 @@ import kotlinx.coroutines.launch
 private const val GRID_SIZE = 50
 
 @Composable
-fun NeuralScreen(onBack: () -> Unit) {
+fun NeuralScreen(appState: AppState, onBack: () -> Unit) {
     val context = LocalContext.current
     val isDarkTheme = MaterialTheme.colorScheme.background == Color(0xFF0D1B2E)
     val drawingColor = if (isDarkTheme) Color.White else Color.Black

@@ -43,7 +43,9 @@ fun HomeScreen(
     onNavigateToRoute: () -> Unit,
     onNavigateToFood: () -> Unit,
     onNavigateToCoworking: () -> Unit,
-    onNavigateToNeural: () -> Unit
+    onNavigateToNeural: () -> Unit,
+    onNavigateToDecisionTree: () -> Unit,
+    onPlaceClick: (Int) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -71,8 +73,16 @@ fun HomeScreen(
             }
         }
         item {
-            Button(onClick = onNavigateToNeural, modifier = Modifier.fillMaxWidth()) {
-                Text("Оставить оценку заведению")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(onClick = onNavigateToNeural, modifier = Modifier.weight(1f)) {
+                    Text("Оценить")
+                }
+                Button(onClick = onNavigateToDecisionTree, modifier = Modifier.weight(1f)) {
+                    Text("Куда пойти?")
+                }
             }
         }
         item {
@@ -110,12 +120,16 @@ fun PlaceCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(place.name, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    place.name, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Spacer(modifier = Modifier.height(4.dp))
                 val (openHour, closeHour) = place.getCurrentHours()
-                Text("${openHour}:00 — ${closeHour}:00",
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "${openHour}:00 — ${closeHour}:00",
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 if (place.hasDisposableWare) {
                     Text("Одноразовая посуда", fontSize = 11.sp, color = SuccessGreen)
                 }

@@ -6,9 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,6 +29,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -90,90 +93,119 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                         when (screenState) {
                             TreeScreenState.INPUT -> onBack()
                             TreeScreenState.SURVEY -> {
-                                if (stepIndex > 0) stepIndex--
-                                else screenState = TreeScreenState.INPUT
+                                if (stepIndex > 0) stepIndex-- else screenState =
+                                    TreeScreenState.INPUT
                             }
 
                             TreeScreenState.RESULT -> screenState = TreeScreenState.SURVEY
                         }
-                    }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
-                    }
+                    }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) }
                 }
             )
         }
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding)) {
+    ) { paddingValues ->
+        Box(modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues)) {
             when (screenState) {
                 TreeScreenState.INPUT -> {
-                    Column(
-                        Modifier.padding(16.dp),
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 16.dp,
+                            bottom = 100.dp
+                        ),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Button(
-                            onClick = {
-                                dynamicFeatures = appState.diningFeatures
-                                treeRoot = appState.diningTreeRoot
-                                stepIndex = 0
-                                answers = emptyMap()
-                                screenState = TreeScreenState.SURVEY
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = TsuBlue)
-                        ) { Text(stringResource(R.string.decision_tree_start)) }
-
-                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
-                        Text(
-                            stringResource(R.string.decision_tree_load_csv),
-                            fontWeight = FontWeight.Bold
-                        )
-                        OutlinedTextField(
-                            value = csvInput,
-                            onValueChange = { csvInput = it },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp)
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = optimizeTree,
-                                onCheckedChange = { optimizeTree = it })
-                            Text(stringResource(R.string.decision_tree_optimize))
+                        item {
+                            Button(
+                                onClick = {
+                                    dynamicFeatures = appState.diningFeatures
+                                    treeRoot = appState.diningTreeRoot
+                                    stepIndex = 0; answers = emptyMap()
+                                    screenState = TreeScreenState.SURVEY
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = TsuBlue)
+                            ) { Text(stringResource(R.string.decision_tree_start)) }
                         }
-                        Button(
-                            onClick = {
-                                val (samples, features) = DecisionTreeBuilder.parseCsv(csvInput)
-                                dynamicFeatures = features
-                                treeRoot = DecisionTreeBuilder.buildTree(
-                                    samples, features.map { it.key },
-                                    maxDepth = if (optimizeTree) 3 else 10
-                                )
-                                stepIndex = 0
-                                answers = emptyMap()
-                                screenState = TreeScreenState.SURVEY
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
-                        ) { Text(stringResource(R.string.decision_tree_build_from_csv)) }
+
+                        item {
+                            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                        }
+
+                        item {
+                            Text(
+                                stringResource(R.string.decision_tree_load_csv),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        item {
+                            OutlinedTextField(
+                                value = csvInput,
+                                onValueChange = { csvInput = it },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(200.dp),
+                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp)
+                            )
+                        }
+
+                        item {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = optimizeTree,
+                                    onCheckedChange = { optimizeTree = it })
+                                Text(stringResource(R.string.decision_tree_optimize))
+                            }
+                        }
+
+                        item {
+                            Button(
+                                onClick = {
+                                    val (samples, features) = DecisionTreeBuilder.parseCsv(csvInput)
+                                    dynamicFeatures = features
+                                    treeRoot = DecisionTreeBuilder.buildTree(
+                                        samples,
+                                        features.map { it.key },
+                                        maxDepth = if (optimizeTree) 3 else 10
+                                    )
+                                    stepIndex = 0; answers = emptyMap()
+                                    screenState = TreeScreenState.SURVEY
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
+                            ) { Text(stringResource(R.string.decision_tree_build_from_csv)) }
+                        }
                     }
                 }
 
                 TreeScreenState.SURVEY -> {
                     val feature = dynamicFeatures[stepIndex]
-                    Column(
-                        Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp),
+                        contentPadding = PaddingValues(top = 16.dp, bottom = 100.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        LinearProgressIndicator(
-                            progress = { (stepIndex + 1).toFloat() / dynamicFeatures.size },
-                            modifier = Modifier.fillMaxWidth(),
-                            color = TsuBlue
-                        )
-                        Text(feature.label, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        item {
+                            LinearProgressIndicator(
+                                progress = { (stepIndex + 1).toFloat() / dynamicFeatures.size },
+                                modifier = Modifier.fillMaxWidth(),
+                                color = TsuBlue
+                            )
+                        }
 
-                        feature.options.forEach { option ->
+                        item {
+                            Text(feature.label, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        }
+
+                        items(feature.options.size) { index ->
+                            val option = feature.options[index]
                             val isSelected = answers[feature.key] == option.key
                             Card(
                                 modifier = Modifier
@@ -182,11 +214,11 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                                         answers = answers + (feature.key to option.key)
                                     },
                                 colors = CardDefaults.cardColors(
-                                    containerColor = if (isSelected) TsuBlue.copy(0.1f) else Color.Transparent
+                                    containerColor = if (isSelected) TsuBlue.copy(0.1f) else MaterialTheme.colorScheme.surface
                                 ),
                                 border = BorderStroke(
                                     1.dp,
-                                    if (isSelected) TsuBlue else Color.LightGray
+                                    if (isSelected) TsuBlue else MaterialTheme.colorScheme.outline
                                 )
                             ) {
                                 Row(
@@ -198,27 +230,34 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                                 }
                             }
                         }
-                        Spacer(Modifier.weight(1f))
-                        Button(
-                            onClick = {
-                                if (stepIndex < dynamicFeatures.size - 1) stepIndex++
-                                else {
-                                    result =
-                                        treeRoot?.let { DecisionTreeBuilder.predict(it, answers) }
-                                    screenState = TreeScreenState.RESULT
-                                }
-                            },
-                            enabled = answers.containsKey(feature.key),
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = TsuBlue)
-                        ) {
-                            Text(
-                                if (stepIndex < dynamicFeatures.size - 1) {
-                                    stringResource(R.string.decision_tree_next)
-                                } else {
-                                    stringResource(R.string.decision_tree_result)
-                                }
-                            )
+
+                        item {
+                            Button(
+                                onClick = {
+                                    if (stepIndex < dynamicFeatures.size - 1) {
+                                        stepIndex++
+                                    } else {
+                                        result = treeRoot?.let {
+                                            DecisionTreeBuilder.predict(
+                                                it,
+                                                answers
+                                            )
+                                        }
+                                        screenState = TreeScreenState.RESULT
+                                    }
+                                },
+                                enabled = answers.containsKey(feature.key),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 16.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = TsuBlue)
+                            ) {
+                                Text(
+                                    if (stepIndex < dynamicFeatures.size - 1) stringResource(R.string.decision_tree_next) else stringResource(
+                                        R.string.decision_tree_result
+                                    )
+                                )
+                            }
                         }
                     }
                 }
@@ -226,7 +265,13 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                 TreeScreenState.RESULT -> {
                     result?.let { res ->
                         LazyColumn(
-                            Modifier.padding(16.dp),
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 16.dp,
+                                bottom = 16.dp
+                            ),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             item {
@@ -274,12 +319,10 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                             item {
                                 Button(
                                     onClick = { screenState = TreeScreenState.INPUT },
-                                    Modifier
+                                    modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(top = 16.dp)
-                                ) {
-                                    Text(stringResource(R.string.decision_tree_again))
-                                }
+                                ) { Text(stringResource(R.string.decision_tree_again)) }
                             }
                         }
                     }

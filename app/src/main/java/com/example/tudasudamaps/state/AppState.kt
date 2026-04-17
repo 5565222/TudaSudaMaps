@@ -61,6 +61,16 @@ class AppState(
         }
     }
 
+    fun ratePlace(placeId: Int, rating: Float) {
+        places = places.map { place ->
+            if (place.id == placeId) {
+                val newRatingCount = place.ratingCount + 1
+                val newRating = (place.rating * place.ratingCount + rating) / newRatingCount
+                place.copy(rating = newRating, ratingCount = newRatingCount)
+            } else place
+        }
+    }
+
     fun redactLandmark(landmarkId: Int) {
         landmarks = landmarks.map { landmark ->
             if (landmark.id == landmarkId) landmark.copy(isSelected = !landmark.isSelected) else landmark

@@ -8,7 +8,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.tudasudamaps.state.AppState
-import com.example.tudasudamaps.ui.theme.aco.AcoScreen
 import com.example.tudasudamaps.ui.theme.clustering.ClusteringScreen
 import com.example.tudasudamaps.ui.theme.coworking.CoworkingScreen
 import com.example.tudasudamaps.ui.theme.decisiontree.DecisionTreeScreen
@@ -17,6 +16,7 @@ import com.example.tudasudamaps.ui.theme.food.FoodScreen
 import com.example.tudasudamaps.ui.theme.home.HomeScreen
 import com.example.tudasudamaps.ui.theme.home.PlaceDetailScreen
 import com.example.tudasudamaps.ui.theme.map.MapScreen
+import com.example.tudasudamaps.ui.theme.neural.NeuralRatingScreen
 import com.example.tudasudamaps.ui.theme.neural.NeuralScreen
 
 object Routes {
@@ -26,13 +26,14 @@ object Routes {
     const val COWORKING = "coworking"
     const val NEURAL = "neural"
     const val DECISION_TREE = "decision_tree"
-    const val MAP = "map?targetX={targetX}&targetY={targetY}&waypointsX={waypointsX}&waypointsY={waypointsY}"
+    const val MAP =
+        "map?targetX={targetX}&targetY={targetY}&waypointsX={waypointsX}&waypointsY={waypointsY}"
     const val MAP_BASE = "map"
     const val PLACE_DETAIL = "place_detail/{placeId}"
     const val CLUSTERING = "clustering"
     const val FAVORITES = "favorites"
     const val FAVORITE_DETAIL = "favorite_detail/{placeId}"
-    const val ACO = "aco"
+    const val NEURAL_RATING = "neural_rating/{placeId}"
 
     fun mapWithTarget(x: Int, y: Int) = "map?targetX=$x&targetY=$y&waypointsX=&waypointsY="
 
@@ -64,11 +65,9 @@ fun AppNavigation(
                 onNavigateToRoute = { navController.navigate(Routes.MAP_BASE) },
                 onNavigateToFood = { navController.navigate(Routes.FOOD) },
                 onNavigateToCoworking = { navController.navigate(Routes.COWORKING) },
-                onNavigateToNeural = { navController.navigate(Routes.NEURAL) },
                 onNavigateToDecisionTree = { navController.navigate(Routes.DECISION_TREE) },
-                onPlaceClick = { id -> navController.navigate(Routes.placeDetail(id)) },
                 onNavigateToClustering = { navController.navigate(Routes.CLUSTERING) },
-                onNavigateToAco = { navController.navigate(Routes.ACO) }
+                onPlaceClick = { id -> navController.navigate(Routes.placeDetail(id)) }
             )
         }
 
@@ -85,8 +84,10 @@ fun AppNavigation(
             val ty = backStackEntry.arguments?.getInt("targetY") ?: -1
             val wxStr = backStackEntry.arguments?.getString("waypointsX") ?: ""
             val wyStr = backStackEntry.arguments?.getString("waypointsY") ?: ""
-            val waypointsX = if (wxStr.isNotEmpty()) wxStr.split(",").mapNotNull { it.toIntOrNull() } else emptyList()
-            val waypointsY = if (wyStr.isNotEmpty()) wyStr.split(",").mapNotNull { it.toIntOrNull() } else emptyList()
+            val waypointsX = if (wxStr.isNotEmpty()) wxStr.split(",")
+                .mapNotNull { it.toIntOrNull() } else emptyList()
+            val waypointsY = if (wyStr.isNotEmpty()) wyStr.split(",")
+                .mapNotNull { it.toIntOrNull() } else emptyList()
 
             MapScreen(
                 appState = appState,
@@ -116,15 +117,24 @@ fun AppNavigation(
         }
 
         composable(Routes.COWORKING) {
-            CoworkingScreen(appState = appState, onBack = { navController.popBackStack() })
+            CoworkingScreen(
+                appState = appState,
+                onBack = { navController.popBackStack() }
+            )
         }
 
         composable(Routes.NEURAL) {
-            NeuralScreen(appState = appState, onBack = { navController.popBackStack() })
+            NeuralScreen(
+                appState = appState,
+                onBack = { navController.popBackStack() }
+            )
         }
 
         composable(Routes.DECISION_TREE) {
-            DecisionTreeScreen(appState = appState, onBack = { navController.popBackStack() })
+            DecisionTreeScreen(
+                appState = appState,
+                onBack = { navController.popBackStack() }
+            )
         }
 
         composable(
@@ -136,9 +146,12 @@ fun AppNavigation(
             val place = appState.places.find { it.id == placeId }
             PlaceDetailScreen(
                 place = place,
+                appState = appState,
+                navController = navController,
                 onBack = { navController.popBackStack() },
                 onFavoriteClick = { if (placeId != null) appState.redactFavorite(placeId) },
-                onNavigateToMap = { x, y -> navController.navigate(Routes.mapWithTarget(x, y)) }
+                onNavigateToMap = { x, y -> navController.navigate(Routes.mapWithTarget(x, y)) },
+                paddingValues = paddingValues
             )
         }
 
@@ -165,6 +178,8 @@ fun AppNavigation(
             val place = appState.places.find { it.id == placeId }
             PlaceDetailScreen(
                 place = place,
+                appState = appState,
+                navController = navController,
                 onBack = { navController.popBackStack() },
                 onFavoriteClick = { if (placeId != null) appState.redactFavorite(placeId) },
                 onNavigateToMap = { x, y ->
@@ -172,16 +187,28 @@ fun AppNavigation(
                         popUpTo(Routes.HOME) { inclusive = true }
                     }
                     navController.navigate(Routes.mapWithTarget(x, y))
-                }
+                },
+                paddingValues = paddingValues
             )
         }
 
-        composable(Routes.ACO) {
-            AcoScreen(
-                appState = appState,
-                paddingValues = paddingValues,
-                onBack = { navController.popBackStack() }
-            )
+        composable(
+            route = Routes.NEURAL_RATING,
+            arguments = listOf(navArgument("placeId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val placeId = backStackEntry.arguments?.getInt("placeId") ?: 0
+            val place = appState.places.find { it.id == placeId }
+            if (place != null) {
+                NeuralRatingScreen(
+                    placeId = placeId,
+                    placeName = place.name,
+                    appState = appState,
+                    onBack = { navController.popBackStack() },
+                    onRatingSubmitted = { navController.popBackStack() }
+                )
+            } else {
+                navController.popBackStack()
+            }
         }
     }
 }

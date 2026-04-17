@@ -1,5 +1,6 @@
 package com.example.tudasudamaps.navigation
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -14,6 +15,7 @@ import com.example.tudasudamaps.ui.theme.home.PlaceDetailScreen
 fun FavoritesNavigation(
     appState: AppState,
     navController: NavHostController,
+    paddingValues: PaddingValues = PaddingValues(),
     onNavigateToMap: (x: Int, y: Int) -> Unit
 ) {
     NavHost(
@@ -36,13 +38,16 @@ fun FavoritesNavigation(
             val place = appState.places.find { it.id == placeId }
             PlaceDetailScreen(
                 place = place,
+                appState = appState,
+                navController = navController,
                 onBack = { navController.popBackStack() },
                 onFavoriteClick = {
                     placeId?.let { appState.redactFavorite(it) }
                 },
                 onNavigateToMap = { x, y ->
                     onNavigateToMap(x, y)
-                }
+                },
+                paddingValues = paddingValues
             )
         }
     }

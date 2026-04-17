@@ -1,4 +1,4 @@
-    package com.example.tudasudamaps.models
+package com.example.tudasudamaps.models
 
 data class MapPoint (
     val x: Int,
@@ -32,7 +32,9 @@ data class FoodPlace(
     val menu: List<String>,
     val priceLevel: PriceLevel = PriceLevel.Medium,
     val isFavorite: Boolean = false,
-    val hasDisposableWare: Boolean = false
+    val hasDisposableWare: Boolean = false,
+    val rating: Float = 0f,
+    val ratingCount: Int = 0
 ) {
     fun getCurrentHours(): Pair<Int, Int> {
         val calendar = java.util.Calendar.getInstance()

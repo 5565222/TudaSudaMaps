@@ -51,7 +51,7 @@
     <string name="food_specify_location">Укажите своё местоположение на карте для оптимального маршрута</string>
     <string name="food_selected_places">Выбранные заведения</string>
     <string name="food_nearest_to_you">(ближайшие к вам)</string>
-    <string name="food_find_route">Найти маршрут</string>
+    <string name="food_find_route">Построить маршрут</string>
     <string name="food_select_at_least_one">Выберите хотя бы одно блюдо</string>
     <string name="food_genetic_algorithm">Генетический алгоритм</string>
     <string name="food_generation">Поколение</string>
@@ -61,7 +61,7 @@
     <string name="food_places_count">Заведений</string>
     <string name="food_optimal_route_found">Оптимальный маршрут найден!</string>
     <string name="food_places_and_time">Заведений: %d  •  ~%d мин пешком</string>
-    <string name="food_show_on_map">Показать маршрут на карте</string>
+    <string name="food_show_on_map">Показать на карте</string>
     <string name="food_visit_order">Порядок обхода</string>
     <string name="food_closed_today">Закрыто сегодня</string>
     <string name="food_closing_soon">Скоро закрывается — посетите первым!</string>
@@ -81,6 +81,7 @@
     <string name="place_price_medium">Средний</string>
     <string name="place_price_high">Высокий</string>
     <string name="place_disposable_available">Доступна</string>
+    <string name="food_build_route">Построить маршрут</string>
     <string name="place_build_route">Построить маршрут</string>
     <string name="place_menu">Меню</string>
     <string name="place_menu_unavailable">Меню временно отсутствует</string>
@@ -100,8 +101,8 @@
     <string name="decision_tree_load_csv">Или загрузить CSV:</string>
     <string name="decision_tree_optimize">Оптимизировать дерево</string>
     <string name="decision_tree_build_from_csv">Построить из CSV</string>
-    <string name="decision_tree_next">Далее</string>
-    <string name="decision_tree_result">Результат</string>
+    <string name="decision_tree_next">Подтвердить выбор</string>
+    <string name="decision_tree_result">Показать результат</string>
     <string name="decision_tree_recommendation">Рекомендация:</string>
     <string name="decision_tree_decision_path">Ход решения:</string>
     <string name="decision_tree_again">Заново</string>
@@ -131,4 +132,15 @@
     <string name="seconds_short">сек</string>
     <string name="minutes_seconds_format">~%d мин %d сек</string>
     <string name="seconds_format">~%d сек</string>
+
+    <string name="place_rating">Рейтинг:</string>
+    <string name="place_no_ratings">Нет оценок</string>
+    <string name="place_rate">Оценить</string>
+    <string name="place_your_rating">Ваша оценка:</string>
+    <string name="place_rate_with_neural">Оценить (нарисовать цифру)</string>
+    <string name="neural_rating_title">Оценка: %s</string>
+    <string name="neural_rating_recognized">Распознано: %d</string>
+    <string name="neural_rating_submit">Подтвердить оценку</string>
+    <string name="neural_rating_instruction_full">Нарисуйте цифру от 0 до 9</string>
+    <string name="neural_rating_range_full">0 - очень плохо, 9 - отлично</string>
 </resources>

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,7 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,23 +38,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 import com.example.tudasudamaps.R
 import com.example.tudasudamaps.models.FoodPlace
 import com.example.tudasudamaps.models.PriceLevel
+import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.ErrorRed
 import com.example.tudasudamaps.ui.theme.SuccessGreen
+import com.example.tudasudamaps.ui.theme.TsuBlue
+import com.example.tudasudamaps.ui.theme.TsuGold
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaceDetailScreen(
     place: FoodPlace?,
+    appState: AppState,
+    navController: NavHostController,
     onBack: () -> Unit,
     onFavoriteClick: () -> Unit,
-    onNavigateToMap: (x: Int, y: Int) -> Unit = { _, _ -> }
+    onNavigateToMap: (x: Int, y: Int) -> Unit = { _, _ -> },
+    paddingValues: PaddingValues = PaddingValues()
 ) {
     if (place == null) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -63,6 +75,7 @@ fun PlaceDetailScreen(
     }
 
     Scaffold(
+        modifier = Modifier.padding(paddingValues),
         topBar = {
             TopAppBar(
                 title = {
@@ -103,12 +116,12 @@ fun PlaceDetailScreen(
                 )
             )
         }
-    ) { paddingValues ->
+    ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(16.dp),
+                .padding(innerPadding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
@@ -122,6 +135,37 @@ fun PlaceDetailScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.place_rating),
+                                fontWeight = FontWeight.Bold
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Default.Star,
+                                    null,
+                                    tint = TsuGold,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = if (place.ratingCount > 0)
+                                        "${
+                                            String.format(
+                                                "%.1f",
+                                                place.rating
+                                            )
+                                        } (${place.ratingCount})"
+                                    else stringResource(R.string.place_no_ratings),
+                                    fontSize = 14.sp
+                                )
+                            }
+                        }
+
                         val (weekdayOpen, weekdayClose) = Pair(
                             place.weekdayOpen,
                             place.weekdayClose
@@ -130,6 +174,7 @@ fun PlaceDetailScreen(
                             place.weekendOpen,
                             place.weekendClose
                         )
+
                         InfoRow(
                             label = stringResource(R.string.place_mon_fri),
                             value = stringResource(R.string.hours_format, weekdayOpen, weekdayClose)
@@ -165,11 +210,23 @@ fun PlaceDetailScreen(
             }
 
             item {
-                Button(
-                    onClick = { onNavigateToMap(place.x, place.y) },
-                    modifier = Modifier.fillMaxWidth()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(stringResource(R.string.place_build_route))
+                    Button(
+                        onClick = { onNavigateToMap(place.x, place.y) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(stringResource(R.string.place_build_route))
+                    }
+                    Button(
+                        onClick = { navController.navigate("neural_rating/${place.id}") },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = TsuBlue)
+                    ) {
+                        Text(stringResource(R.string.place_rate))
+                    }
                 }
             }
 

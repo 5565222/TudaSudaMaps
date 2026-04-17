@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,14 +30,16 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,6 +73,7 @@ import kotlinx.coroutines.withContext
 
 private enum class FoodScreenState { SELECT_FOOD, RUNNING, RESULT }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FoodScreen(
     appState: AppState,
@@ -112,8 +114,8 @@ fun FoodScreen(
 
     Scaffold(
         topBar = {
-            CustomTopAppBar(
-                title = stringResource(R.string.food_title),
+            TopAppBar(
+                title = { Text(stringResource(R.string.food_title)) },
                 navigationIcon = {
                     IconButton(onClick = {
                         when (screenState) {
@@ -126,80 +128,51 @@ fun FoodScreen(
                             }
                         }
                     }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
                     }
-                }
-            )
-        }
-    ) { padding ->
-        when (screenState) {
-            FoodScreenState.SELECT_FOOD -> FoodSelectionContent(
-                appState = appState,
-                paddingValues = padding,
-                onStartAlgorithm = { screenState = FoodScreenState.RUNNING }
-            )
-
-            FoodScreenState.RUNNING -> RunningContent(
-                paddingValues = padding,
-                iteration = currentIteration,
-                generation = generation,
-                totalGenerations = totalGenerations
-            )
-
-            FoodScreenState.RESULT -> ResultContent(
-                paddingValues = padding,
-                route = finalRoute,
-                onReset = {
-                    screenState = FoodScreenState.SELECT_FOOD
-                    currentIteration = null
-                    finalRoute = emptyList()
-                    generation = 0
                 },
-                onShowOnMap = {
-                    onNavigateToMap(finalRoute.map { it.x }, finalRoute.map { it.y })
-                }
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface
+                )
             )
         }
-    }
-}
+    ) { paddingValues ->
+        Box(modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues)) {
+            when (screenState) {
+                FoodScreenState.SELECT_FOOD -> {
+                    FoodSelectionContent(
+                        appState = appState,
+                        onStartAlgorithm = { screenState = FoodScreenState.RUNNING }
+                    )
+                }
 
-@Composable
-private fun CustomTopAppBar(
-    title: String,
-    navigationIcon: @Composable (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {}
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp,
-        shadowElevation = 3.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (navigationIcon != null) {
-                navigationIcon()
-                Spacer(modifier = Modifier.width(4.dp))
+                FoodScreenState.RUNNING -> {
+                    RunningContent(
+                        iteration = currentIteration,
+                        generation = generation,
+                        totalGenerations = totalGenerations
+                    )
+                }
+
+                FoodScreenState.RESULT -> {
+                    ResultContent(
+                        route = finalRoute,
+                        onReset = {
+                            screenState = FoodScreenState.SELECT_FOOD
+                            currentIteration = null
+                            finalRoute = emptyList()
+                            generation = 0
+                        },
+                        onShowOnMap = {
+                            onNavigateToMap(finalRoute.map { it.x }, finalRoute.map { it.y })
+                        }
+                    )
+                }
             }
-
-            Text(
-                text = title,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = if (navigationIcon == null) 16.dp else 0.dp),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            actions()
         }
     }
 }
@@ -207,7 +180,6 @@ private fun CustomTopAppBar(
 @Composable
 private fun FoodSelectionContent(
     appState: AppState,
-    paddingValues: PaddingValues,
     onStartAlgorithm: () -> Unit
 ) {
     val selectedIds = appState.selectedFoodIds
@@ -218,10 +190,8 @@ private fun FoodSelectionContent(
         appState.requiredPlaces
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues),
-        contentPadding = PaddingValues(16.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 100.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -254,12 +224,9 @@ private fun FoodSelectionContent(
 
         if (selectedIds.isNotEmpty()) {
             item {
-                Spacer(modifier = Modifier.height(4.dp))
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer
-                    )
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
@@ -279,18 +246,6 @@ private fun FoodSelectionContent(
                     }
                 }
             }
-
-            item {
-                Button(
-                    onClick = onStartAlgorithm,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = TsuBlue)
-                ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.food_find_route))
-                }
-            }
         } else {
             item {
                 Box(
@@ -306,6 +261,20 @@ private fun FoodSelectionContent(
                         textAlign = TextAlign.Center
                     )
                 }
+            }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
+                onClick = onStartAlgorithm,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = TsuBlue),
+                enabled = selectedIds.isNotEmpty()
+            ) {
+                Icon(Icons.Default.PlayArrow, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.food_find_route))
             }
         }
     }
@@ -348,10 +317,7 @@ private fun FoodItemCard(
                     text = item.name.replaceFirstChar { it.uppercase() },
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
-                    color = if (isSelected)
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    else
-                        MaterialTheme.colorScheme.onSurface
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
@@ -375,7 +341,7 @@ private fun FoodItemCard(
                 ) {
                     Icon(
                         Icons.Default.Check,
-                        contentDescription = null,
+                        null,
                         tint = Color.White,
                         modifier = Modifier.size(16.dp)
                     )
@@ -387,7 +353,6 @@ private fun FoodItemCard(
 
 @Composable
 private fun RunningContent(
-    paddingValues: PaddingValues,
     iteration: GeneticIteration?,
     generation: Int,
     totalGenerations: Int
@@ -400,29 +365,22 @@ private fun RunningContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(paddingValues)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(16.dp))
-
         Text(
             text = stringResource(R.string.food_genetic_algorithm),
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
         )
-
         Spacer(modifier = Modifier.height(8.dp))
-
         Text(
             text = "${stringResource(R.string.food_generation)} $generation / $totalGenerations",
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
         Spacer(modifier = Modifier.height(12.dp))
-
         LinearProgressIndicator(
             progress = { progress },
             modifier = Modifier
@@ -432,15 +390,12 @@ private fun RunningContent(
             color = TsuBlue,
             trackColor = MaterialTheme.colorScheme.surfaceVariant
         )
-
         Spacer(modifier = Modifier.height(24.dp))
 
         if (iteration != null) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -452,7 +407,6 @@ private fun RunningContent(
                         fontSize = 15.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -479,7 +433,6 @@ private fun RunningContent(
                             }
                         }
                     }
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -492,7 +445,7 @@ private fun RunningContent(
                                 color = TsuBlue
                             )
                             Text(
-                                text = stringResource(R.string.food_distance),
+                                stringResource(R.string.food_distance),
                                 fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -505,7 +458,7 @@ private fun RunningContent(
                                 color = TsuBlue
                             )
                             Text(
-                                text = stringResource(R.string.food_travel_time),
+                                stringResource(R.string.food_travel_time),
                                 fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -518,7 +471,7 @@ private fun RunningContent(
                                 color = TsuBlue
                             )
                             Text(
-                                text = stringResource(R.string.food_places_count),
+                                stringResource(R.string.food_places_count),
                                 fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -532,7 +485,6 @@ private fun RunningContent(
 
 @Composable
 private fun ResultContent(
-    paddingValues: PaddingValues,
     route: List<FoodPlace>,
     onReset: () -> Unit,
     onShowOnMap: () -> Unit
@@ -541,10 +493,8 @@ private fun ResultContent(
     val totalTime = (totalDist * 0.85 / 1.4 / 60).toInt()
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues),
-        contentPadding = PaddingValues(16.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -695,22 +645,22 @@ private fun ResultContent(
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
-                        text = stringResource(R.string.food_nearest_places_item),
+                        stringResource(R.string.food_nearest_places_item),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
-                        text = stringResource(R.string.food_euclidean_distance_item),
+                        stringResource(R.string.food_euclidean_distance_item),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
-                        text = stringResource(R.string.food_working_hours_item),
+                        stringResource(R.string.food_working_hours_item),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
-                        text = stringResource(R.string.food_walking_speed_item),
+                        stringResource(R.string.food_walking_speed_item),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
@@ -719,7 +669,10 @@ private fun ResultContent(
         }
 
         item {
-            OutlinedButton(onClick = onReset, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = onReset,
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(stringResource(R.string.food_choose_other))
             }
         }

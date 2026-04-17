@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,6 +39,7 @@ import com.example.tudasudamaps.models.FoodPlace
 import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.ErrorRed
 import com.example.tudasudamaps.ui.theme.SuccessGreen
+import com.example.tudasudamaps.ui.theme.TsuGold
 
 @Composable
 fun HomeScreen(
@@ -46,10 +49,8 @@ fun HomeScreen(
     onNavigateToRoute: () -> Unit,
     onNavigateToFood: () -> Unit,
     onNavigateToCoworking: () -> Unit,
-    onNavigateToNeural: () -> Unit,
     onNavigateToDecisionTree: () -> Unit,
     onNavigateToClustering: () -> Unit,
-    onNavigateToAco: () -> Unit,
     onPlaceClick: (Int) -> Unit
 ) {
     LazyColumn(
@@ -86,35 +87,19 @@ fun HomeScreen(
             }
         }
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Button(
+                onClick = onNavigateToDecisionTree,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Button(onClick = onNavigateToNeural, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.button_rate))
-                }
-                Button(onClick = onNavigateToDecisionTree, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.button_where_to_go))
-                }
+                Text(stringResource(R.string.button_where_to_go))
             }
         }
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Button(
+                onClick = onNavigateToClustering,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Button(
-                    onClick = onNavigateToClustering,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(stringResource(R.string.button_clusters))
-                }
-                Button(
-                    onClick = onNavigateToAco,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Маршрут по роще")
-                }
+                Text(stringResource(R.string.button_clusters))
             }
         }
         item {
@@ -148,37 +133,77 @@ fun PlaceCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .padding(16.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
-                    place.name, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                    place.name,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                val (openHour, closeHour) = place.getCurrentHours()
-                Text(
-                    stringResource(R.string.hours_format, openHour, closeHour),
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (place.hasDisposableWare) {
-                    Text(
-                        stringResource(R.string.disposable_ware),
-                        fontSize = 11.sp,
-                        color = SuccessGreen
+                IconButton(onClick = onFavoriteClick) {
+                    Icon(
+                        imageVector = if (place.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = stringResource(R.string.nav_favorites),
+                        tint = if (place.isFavorite) ErrorRed else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-            IconButton(onClick = onFavoriteClick) {
-                Icon(
-                    imageVector = if (place.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = stringResource(R.string.nav_favorites),
-                    tint = if (place.isFavorite) ErrorRed else MaterialTheme.colorScheme.onSurfaceVariant
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val (openHour, closeHour) = place.getCurrentHours()
+                Text(
+                    stringResource(R.string.hours_format, openHour, closeHour),
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                if (place.ratingCount > 0) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Star,
+                            contentDescription = null,
+                            tint = TsuGold,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            String.format("%.1f", place.rating),
+                            fontSize = 13.sp,
+                            color = TsuGold,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            "(${place.ratingCount})",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            if (place.hasDisposableWare) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.disposable_ware),
+                    fontSize = 11.sp,
+                    color = SuccessGreen
                 )
             }
         }

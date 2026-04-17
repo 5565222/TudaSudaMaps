@@ -40,6 +40,7 @@ import com.example.tudasudamaps.ui.theme.SuccessGreen
 fun HomeScreen(
     appState: AppState,
     navController: NavHostController,
+    paddingValues: PaddingValues = PaddingValues(),
     onNavigateToRoute: () -> Unit,
     onNavigateToFood: () -> Unit,
     onNavigateToCoworking: () -> Unit,
@@ -49,7 +50,9 @@ fun HomeScreen(
     onPlaceClick: (Int) -> Unit
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues),
         contentPadding = PaddingValues(32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {

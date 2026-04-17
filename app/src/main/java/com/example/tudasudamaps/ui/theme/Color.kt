@@ -1,7 +1,7 @@
 package com.example.tudasudamaps.ui.theme
 
 import androidx.compose.ui.graphics.Color
-val TsuBlue = Color(0xFF1A3A6B)
+val TsuBlue = Color(0xFF0072BC)
 val TsuBlueDark = Color(0xFF0D2247)
 val TsuGold = Color(0xFFD4A843)
 val TsuGoldDark = Color(0xFFB8902E)

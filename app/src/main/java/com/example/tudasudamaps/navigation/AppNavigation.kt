@@ -1,5 +1,6 @@
 package com.example.tudasudamaps.navigation
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -46,7 +47,8 @@ object Routes {
 @Composable
 fun AppNavigation(
     appState: AppState,
-    navController: NavHostController
+    navController: NavHostController,
+    paddingValues: PaddingValues = PaddingValues()
 ) {
     NavHost(
         navController = navController,
@@ -56,6 +58,7 @@ fun AppNavigation(
             HomeScreen(
                 appState = appState,
                 navController = navController,
+                paddingValues = paddingValues,
                 onNavigateToRoute = { navController.navigate(Routes.MAP_BASE) },
                 onNavigateToFood = { navController.navigate(Routes.FOOD) },
                 onNavigateToCoworking = { navController.navigate(Routes.COWORKING) },

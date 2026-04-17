@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Theme.TudaSudaMaps" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#1A3A6B</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 
-    <style name="Theme.TudaSudaMaps" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.TudaSudaMaps.Transparent" parent="Theme.TudaSudaMaps">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">#1A3A6B</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

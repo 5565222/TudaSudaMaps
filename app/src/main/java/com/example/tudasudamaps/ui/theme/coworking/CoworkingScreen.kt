@@ -6,6 +6,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.example.tudasudamaps.R
 import com.example.tudasudamaps.state.AppState
 
 @Composable
@@ -17,6 +19,6 @@ fun CoworkingScreen(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Text("Поиск коворкинга — в разработке")
+        Text(stringResource(R.string.coworking_in_development))
     }
 }

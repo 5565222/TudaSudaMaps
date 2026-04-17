@@ -29,9 +29,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.tudasudamaps.R
 import com.example.tudasudamaps.ml.DigitRecognizer
 import com.example.tudasudamaps.state.AppState
 import kotlinx.coroutines.CoroutineScope
@@ -124,7 +126,7 @@ fun NeuralScreen(appState: AppState, onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Нарисуй цифру",
+            text = stringResource(R.string.neural_title),
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
@@ -133,7 +135,7 @@ fun NeuralScreen(appState: AppState, onBack: () -> Unit) {
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Рисуй пальцем на сетке 50×50",
+            text = stringResource(R.string.neural_subtitle),
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -227,7 +229,7 @@ fun NeuralScreen(appState: AppState, onBack: () -> Unit) {
 
         if (recognizedDigit != -1) {
             Text(
-                text = "Распознана цифра: $recognizedDigit",
+                text = stringResource(R.string.neural_recognized, recognizedDigit),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
@@ -243,7 +245,7 @@ fun NeuralScreen(appState: AppState, onBack: () -> Unit) {
                 onClick = { clearCanvas() },
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Очистить")
+                Text(stringResource(R.string.neural_clear))
             }
         }
 
@@ -253,7 +255,7 @@ fun NeuralScreen(appState: AppState, onBack: () -> Unit) {
             onClick = onBack,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Назад")
+            Text(stringResource(R.string.back))
         }
     }
 }

@@ -45,6 +45,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -341,10 +342,13 @@ fun ClusteringScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Кластеризация заведений") },
+                title = { Text(stringResource(R.string.clustering_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 }
             )
@@ -366,25 +370,19 @@ fun ClusteringScreen(
                     modifier = Modifier.weight(1f),
                     enabled = !isCalculating
                 ) {
-                    Text(
-                        text = "Евклидово",
-                        fontSize = 12.sp
-                    )
+                    Text(stringResource(R.string.clustering_euclidean), fontSize = 12.sp)
                 }
                 Button(
                     onClick = { distanceMetric = DistanceMetric.ASTAR },
                     modifier = Modifier.weight(1f),
                     enabled = !isCalculating
                 ) {
-                    Text(
-                        text = "A* (пешеходное)",
-                        fontSize = 12.sp
-                    )
+                    Text(stringResource(R.string.clustering_astar), fontSize = 12.sp)
                 }
             }
 
             Text(
-                text = "Порог кластеризации: ${thresholdDistance.toInt()} px",
+                text = stringResource(R.string.clustering_threshold, thresholdDistance.toInt()),
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
             Slider(
@@ -410,7 +408,11 @@ fun ClusteringScreen(
                     modifier = Modifier.weight(1f),
                     enabled = !isCalculating && mapData != null
                 ) {
-                    Text(if (isCalculating) "Вычисление..." else "Кластеризовать")
+                    Text(
+                        if (isCalculating) stringResource(R.string.clustering_calculating) else stringResource(
+                            R.string.clustering_clusterize
+                        )
+                    )
                 }
                 Button(
                     onClick = {
@@ -421,19 +423,26 @@ fun ClusteringScreen(
                     modifier = Modifier.weight(1f),
                     enabled = !isCalculating
                 ) {
-                    Text("Сбросить")
+                    Text(stringResource(R.string.clustering_reset))
                 }
             }
 
             if (clusters.isNotEmpty() && showClusters) {
                 Text(
-                    text = "Найдено кластеров: ${clusters.size}",
+                    text = stringResource(R.string.clustering_found, clusters.size),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Метрика: ${if (distanceMetric == DistanceMetric.EUCLIDEAN) "Евклидово" else "A* (пешеходное)"}",
+                    text = stringResource(
+                        R.string.clustering_metric,
+                        if (distanceMetric == DistanceMetric.EUCLIDEAN) {
+                            stringResource(R.string.clustering_metric_euclidean)
+                        } else {
+                            stringResource(R.string.clustering_metric_astar)
+                        }
+                    ),
                     modifier = Modifier.padding(horizontal = 16.dp),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -461,7 +470,7 @@ fun ClusteringScreen(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.tomsk_marked),
-                    contentDescription = "Карта Томска",
+                    contentDescription = stringResource(R.string.map_title),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()

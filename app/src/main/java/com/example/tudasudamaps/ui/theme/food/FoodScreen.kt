@@ -50,10 +50,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.tudasudamaps.R
 import com.example.tudasudamaps.ml.GeneticIteration
 import com.example.tudasudamaps.ml.GeneticTSP
 import com.example.tudasudamaps.models.FoodItem
@@ -111,7 +113,7 @@ fun FoodScreen(
     Scaffold(
         topBar = {
             CustomTopAppBar(
-                title = "Подбор маршрута для обеда",
+                title = stringResource(R.string.food_title),
                 navigationIcon = {
                     IconButton(onClick = {
                         when (screenState) {
@@ -124,7 +126,10 @@ fun FoodScreen(
                             }
                         }
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 }
             )
@@ -136,12 +141,14 @@ fun FoodScreen(
                 paddingValues = padding,
                 onStartAlgorithm = { screenState = FoodScreenState.RUNNING }
             )
+
             FoodScreenState.RUNNING -> RunningContent(
                 paddingValues = padding,
                 iteration = currentIteration,
                 generation = generation,
                 totalGenerations = totalGenerations
             )
+
             FoodScreenState.RESULT -> ResultContent(
                 paddingValues = padding,
                 route = finalRoute,
@@ -219,7 +226,7 @@ private fun FoodSelectionContent(
     ) {
         item {
             Text(
-                text = "Выберите желаемые блюда",
+                text = stringResource(R.string.food_select_dishes),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -227,9 +234,9 @@ private fun FoodSelectionContent(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = if (userPos != null)
-                    "Маршрут строится от вашего местоположения к ближайшим заведениям"
+                    stringResource(R.string.food_route_from_location)
                 else
-                    "Укажите своё местоположение на карте для оптимального маршрута",
+                    stringResource(R.string.food_specify_location),
                 fontSize = 13.sp,
                 color = if (userPos != null) MaterialTheme.colorScheme.onSurfaceVariant
                 else WarningOrange
@@ -256,7 +263,8 @@ private fun FoodSelectionContent(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "Выбранные заведения${if (userPos != null) " (ближайшие к вам)" else ""}:",
+                            text = stringResource(R.string.food_selected_places) +
+                                    if (userPos != null) " ${stringResource(R.string.food_nearest_to_you)}" else ":",
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontSize = 13.sp
@@ -280,7 +288,7 @@ private fun FoodSelectionContent(
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Найти маршрут")
+                    Text(stringResource(R.string.food_find_route))
                 }
             }
         } else {
@@ -292,7 +300,7 @@ private fun FoodSelectionContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Выберите хотя бы одно блюдо",
+                        text = stringResource(R.string.food_select_at_least_one),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center
@@ -347,7 +355,13 @@ private fun FoodItemCard(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "~${item.price} ₽  •  ${places.joinToString { it.name.take(12) }}",
+                    text = "~${item.price} ${stringResource(R.string.rubles)}  •  ${
+                        places.joinToString {
+                            it.name.take(
+                                12
+                            )
+                        }
+                    }",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -393,7 +407,7 @@ private fun RunningContent(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Генетический алгоритм",
+            text = stringResource(R.string.food_genetic_algorithm),
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
@@ -402,7 +416,7 @@ private fun RunningContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Поколение $generation / $totalGenerations",
+            text = "${stringResource(R.string.food_generation)} $generation / $totalGenerations",
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -433,7 +447,7 @@ private fun RunningContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Лучший маршрут (поколение ${iteration.generation})",
+                        text = stringResource(R.string.food_best_route, iteration.generation),
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -457,7 +471,11 @@ private fun RunningContent(
                                 )
                             }
                             if (index < iteration.bestRoute.size - 1) {
-                                Text("→", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    "→",
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
@@ -467,16 +485,43 @@ private fun RunningContent(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = "${iteration.bestDistance.toInt()} px", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TsuBlue)
-                            Text(text = "Расстояние", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                text = "${iteration.bestDistance.toInt()} ${stringResource(R.string.pixels_short)}",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = TsuBlue
+                            )
+                            Text(
+                                text = stringResource(R.string.food_distance),
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = "~${iteration.bestTime.toInt()} мин", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TsuBlue)
-                            Text(text = "Время в пути", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                text = "~${iteration.bestTime.toInt()} ${stringResource(R.string.minutes_short)}",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = TsuBlue
+                            )
+                            Text(
+                                text = stringResource(R.string.food_travel_time),
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = "${iteration.bestRoute.size}", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TsuBlue)
-                            Text(text = "Заведений", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                text = "${iteration.bestRoute.size}",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = TsuBlue
+                            )
+                            Text(
+                                text = stringResource(R.string.food_places_count),
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -511,9 +556,14 @@ private fun ResultContent(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(text = "Оптимальный маршрут найден!", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White)
                     Text(
-                        text = "Заведений: ${route.size}  •  ~$totalTime мин пешком",
+                        text = stringResource(R.string.food_optimal_route_found),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp,
+                        color = Color.White
+                    )
+                    Text(
+                        text = stringResource(R.string.food_places_and_time, route.size, totalTime),
                         fontSize = 12.sp,
                         color = Color.White.copy(alpha = 0.85f)
                     )
@@ -527,12 +577,17 @@ private fun ResultContent(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = TsuBlue)
             ) {
-                Text("Показать маршрут на карте")
+                Text(stringResource(R.string.food_show_on_map))
             }
         }
 
         item {
-            Text(text = "Порядок обхода", fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground)
+            Text(
+                text = stringResource(R.string.food_visit_order),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
+                color = MaterialTheme.colorScheme.onBackground
+            )
         }
 
         itemsIndexed(route) { index, place ->
@@ -567,24 +622,34 @@ private fun ResultContent(
                             .background(if (isLast) SuccessGreen else TsuBlue, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "${index + 1}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(
+                            text = "${index + 1}",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = place.name, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            text = place.name,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                         Spacer(modifier = Modifier.height(2.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 text = when (place.priceLevel) {
-                                    PriceLevel.Low -> "₽"
-                                    PriceLevel.Medium -> "₽₽"
-                                    PriceLevel.High -> "₽₽₽"
+                                    PriceLevel.Low -> stringResource(R.string.rubles)
+                                    PriceLevel.Medium -> stringResource(R.string.rubles_two)
+                                    PriceLevel.High -> stringResource(R.string.rubles_three)
                                 },
                                 fontSize = 11.sp,
                                 color = TsuGold,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = if (closeH == 0) "Закрыто сегодня" else "$openH:00–$closeH:00",
+                                text = if (closeH == 0) stringResource(R.string.food_closed_today) else "${openH}:00–${closeH}:00",
                                 fontSize = 11.sp,
                                 color = when {
                                     !isOpen -> ErrorRed
@@ -594,10 +659,19 @@ private fun ResultContent(
                             )
                         }
                         if (closeSoon) {
-                            Text(text = "Скоро закрывается — посетите первым!", fontSize = 10.sp, color = WarningOrange, fontWeight = FontWeight.Medium)
+                            Text(
+                                text = stringResource(R.string.food_closing_soon),
+                                fontSize = 10.sp,
+                                color = WarningOrange,
+                                fontWeight = FontWeight.Medium
+                            )
                         }
                         if (!isOpen) {
-                            Text(text = "Закрыто сегодня", fontSize = 10.sp, color = ErrorRed)
+                            Text(
+                                text = stringResource(R.string.food_closed_today),
+                                fontSize = 10.sp,
+                                color = ErrorRed
+                            )
                         }
                     }
                 }
@@ -610,19 +684,43 @@ private fun ResultContent(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
             ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(text = "Учтено при построении маршрута:", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                    Text(text = "• Ближайшие к вам заведения для каждого блюда", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                    Text(text = "• Евклидово расстояние между заведениями", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                    Text(text = "• Время работы (приоритет скоро закрывающимся)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                    Text(text = "• Средняя скорость пешехода (~5 км/ч)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.food_taken_into_account),
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Text(
+                        text = stringResource(R.string.food_nearest_places_item),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Text(
+                        text = stringResource(R.string.food_euclidean_distance_item),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Text(
+                        text = stringResource(R.string.food_working_hours_item),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Text(
+                        text = stringResource(R.string.food_walking_speed_item),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
                 }
             }
         }
 
         item {
             OutlinedButton(onClick = onReset, modifier = Modifier.fillMaxWidth()) {
-                Text("Выбрать другие блюда")
+                Text(stringResource(R.string.food_choose_other))
             }
         }
     }

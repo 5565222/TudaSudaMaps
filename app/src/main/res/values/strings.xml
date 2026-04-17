@@ -1,3 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TudaSudaMaps</string>
+    <string name="app_name">Туда-Суда</string>
+    <string name="splash_subtitle">Карты ТГУ</string>
+
+    <string name="nav_home">Главная</string>
+    <string name="nav_favorites">Избранное</string>
+    <string name="nav_profile">Профиль</string>
+
+    <string name="search_placeholder">Найти заведение...</string>
+    <string name="button_map">Карта</string>
+    <string name="button_lunch">Обед</string>
+    <string name="button_study">Учёба</string>
+    <string name="button_rate">Оценить</string>
+    <string name="button_where_to_go">Куда пойти?</string>
+    <string name="button_clusters">Кластеры заведений</string>
+    <string name="section_places">Заведения</string>
+    <string name="disposable_ware">Одноразовая посуда</string>
+
+    <string name="map_title">Карта Томска</string>
+    <string name="map_loading">Загрузка карты…</string>
+    <string name="map_route_building">Построение маршрута…</string>
+    <string name="map_route_from_you">Маршрут от вашего места</string>
+    <string name="map_finish_set_tap_start">Финиш задан. Тапните старт</string>
+    <string name="map_your_place_set_tap_finish">Ваше место задано. Тапните финиш</string>
+    <string name="map_tap_start">Тапните старт на карте</string>
+    <string name="map_calculating">Вычисляем маршрут…</string>
+    <string name="map_route_built">Путь построен</string>
+    <string name="map_route_partial">Путь построен частично</string>
+    <string name="map_start_redefined">Старт переопределен</string>
+    <string name="map_start_label">Старт</string>
+    <string name="map_finish_label">Финиш</string>
+    <string name="map_my_place_label">Моё место</string>
+    <string name="map_place_marked">Место отмечено</string>
+    <string name="map_start_with_desc">Старт: %s</string>
+    <string name="map_finish_with_desc">Финиш: %s</string>
+    <string name="map_button_reset">Сбросить</string>
+    <string name="map_button_back">Назад</string>
+    <string name="map_vegetation">Растительность</string>
+    <string name="map_water">Вода</string>
+    <string name="map_marked_building">Помеченное здание</string>
+    <string name="map_building">Здание</string>
+    <string name="map_road">Дорога</string>
+    <string name="map_sidewalk">Тротуар / фон</string>
+    <string name="map_route_built_with_time">Путь построен • %s</string>
+    <string name="map_route_built_multi">Маршрут построен • %s</string>
+
+    <string name="food_title">Подбор маршрута для обеда</string>
+    <string name="food_select_dishes">Выберите желаемые блюда</string>
+    <string name="food_route_from_location">Маршрут строится от вашего местоположения к ближайшим заведениям</string>
+    <string name="food_specify_location">Укажите своё местоположение на карте для оптимального маршрута</string>
+    <string name="food_selected_places">Выбранные заведения</string>
+    <string name="food_nearest_to_you">(ближайшие к вам)</string>
+    <string name="food_find_route">Найти маршрут</string>
+    <string name="food_select_at_least_one">Выберите хотя бы одно блюдо</string>
+    <string name="food_genetic_algorithm">Генетический алгоритм</string>
+    <string name="food_generation">Поколение</string>
+    <string name="food_best_route">Лучший маршрут (поколение %d)</string>
+    <string name="food_distance">Расстояние</string>
+    <string name="food_travel_time">Время в пути</string>
+    <string name="food_places_count">Заведений</string>
+    <string name="food_optimal_route_found">Оптимальный маршрут найден!</string>
+    <string name="food_places_and_time">Заведений: %d  •  ~%d мин пешком</string>
+    <string name="food_show_on_map">Показать маршрут на карте</string>
+    <string name="food_visit_order">Порядок обхода</string>
+    <string name="food_closed_today">Закрыто сегодня</string>
+    <string name="food_closing_soon">Скоро закрывается — посетите первым!</string>
+    <string name="food_taken_into_account">Учтено при построении маршрута:</string>
+    <string name="food_nearest_places_item">• Ближайшие к вам заведения для каждого блюда</string>
+    <string name="food_euclidean_distance_item">• Евклидово расстояние между заведениями</string>
+    <string name="food_working_hours_item">• Время работы (приоритет скоро закрывающимся)</string>
+    <string name="food_walking_speed_item">• Средняя скорость пешехода (~5 км/ч)</string>
+    <string name="food_choose_other">Выбрать другие блюда</string>
+
+    <string name="place_not_found">Заведение не найдено</string>
+    <string name="place_mon_fri">Пн-Пт:</string>
+    <string name="place_sat_sun">Сб-Вс:</string>
+    <string name="place_sat">Сб:</string>
+    <string name="place_price_level">Уровень цен:</string>
+    <string name="place_price_low">Низкий</string>
+    <string name="place_price_medium">Средний</string>
+    <string name="place_price_high">Высокий</string>
+    <string name="place_disposable_available">Доступна</string>
+    <string name="place_build_route">Построить маршрут</string>
+    <string name="place_menu">Меню</string>
+    <string name="place_menu_unavailable">Меню временно отсутствует</string>
+
+    <string name="favorites_empty">Нет избранных заведений</string>
+    <string name="favorites_title">Избранное</string>
+
+    <string name="coworking_in_development">Поиск коворкинга — в разработке</string>
+
+    <string name="neural_title">Нарисуй цифру</string>
+    <string name="neural_subtitle">Рисуй пальцем на сетке 50×50</string>
+    <string name="neural_recognized">Распознана цифра: %d</string>
+    <string name="neural_clear">Очистить</string>
+
+    <string name="decision_tree_title">Выбор заведения</string>
+    <string name="decision_tree_start">Начать подбор</string>
+    <string name="decision_tree_load_csv">Или загрузить CSV:</string>
+    <string name="decision_tree_optimize">Оптимизировать дерево</string>
+    <string name="decision_tree_build_from_csv">Построить из CSV</string>
+    <string name="decision_tree_next">Далее</string>
+    <string name="decision_tree_result">Результат</string>
+    <string name="decision_tree_recommendation">Рекомендация:</string>
+    <string name="decision_tree_decision_path">Ход решения:</string>
+    <string name="decision_tree_again">Заново</string>
+    <string name="decision_tree_unknown">Неизвестно</string>
+
+    <string name="clustering_title">Кластеризация заведений</string>
+    <string name="clustering_euclidean">Евклидово</string>
+    <string name="clustering_astar">A* (пешеходное)</string>
+    <string name="clustering_threshold">Порог кластеризации: %d px</string>
+    <string name="clustering_clusterize">Кластеризовать</string>
+    <string name="clustering_calculating">Вычисление...</string>
+    <string name="clustering_reset">Сбросить</string>
+    <string name="clustering_found">Найдено кластеров: %d</string>
+    <string name="clustering_metric_euclidean">Евклидово</string>
+    <string name="clustering_metric_astar">A* (пешеходное)</string>
+    <string name="clustering_metric">Метрика: %s</string>
+
+    <string name="profile_in_development">Профиль — в разработке</string>
+
+    <string name="back">Назад</string>
+    <string name="hours_format">%d:00 — %d:00</string>
+    <string name="rubles">₽</string>
+    <string name="rubles_two">₽₽</string>
+    <string name="rubles_three">₽₽₽</string>
+    <string name="minutes_short">мин</string>
+    <string name="pixels_short">px</string>
+    <string name="seconds_short">сек</string>
+    <string name="minutes_seconds_format">~%d мин %d сек</string>
+    <string name="seconds_format">~%d сек</string>
 </resources>

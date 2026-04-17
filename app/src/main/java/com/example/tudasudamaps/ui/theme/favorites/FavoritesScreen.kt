@@ -8,7 +8,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.tudasudamaps.R
 import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.home.PlaceCard
 
@@ -23,7 +25,7 @@ fun FavoritesScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (appState.favoritePlaces.isEmpty()) {
-            item { Text("Нет избранных заведений") }
+            item { Text(stringResource(R.string.favorites_empty)) }
         }
 
         items(items = appState.favoritePlaces, key = { it.id }) { place ->

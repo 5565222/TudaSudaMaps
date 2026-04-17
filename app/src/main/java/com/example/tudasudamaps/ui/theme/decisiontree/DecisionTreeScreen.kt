@@ -40,9 +40,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.tudasudamaps.R
 import com.example.tudasudamaps.ml.tree.DecisionTreeBuilder
 import com.example.tudasudamaps.ml.tree.DiningFeature
 import com.example.tudasudamaps.ml.tree.PredictionResult
@@ -82,7 +84,7 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Выбор заведения") },
+                title = { Text(stringResource(R.string.decision_tree_title)) },
                 navigationIcon = {
                     IconButton(onClick = {
                         when (screenState) {
@@ -91,6 +93,7 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                                 if (stepIndex > 0) stepIndex--
                                 else screenState = TreeScreenState.INPUT
                             }
+
                             TreeScreenState.RESULT -> screenState = TreeScreenState.SURVEY
                         }
                     }) {
@@ -103,7 +106,10 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
         Column(modifier = Modifier.padding(padding)) {
             when (screenState) {
                 TreeScreenState.INPUT -> {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(
+                        Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         Button(
                             onClick = {
                                 dynamicFeatures = appState.diningFeatures
@@ -114,20 +120,27 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = TsuBlue)
-                        ) { Text("Начать подбор") }
+                        ) { Text(stringResource(R.string.decision_tree_start)) }
 
                         HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-                        Text("Или загрузить CSV:", fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(R.string.decision_tree_load_csv),
+                            fontWeight = FontWeight.Bold
+                        )
                         OutlinedTextField(
                             value = csvInput,
                             onValueChange = { csvInput = it },
-                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
                             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp)
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = optimizeTree, onCheckedChange = { optimizeTree = it })
-                            Text("Оптимизировать дерево")
+                            Checkbox(
+                                checked = optimizeTree,
+                                onCheckedChange = { optimizeTree = it })
+                            Text(stringResource(R.string.decision_tree_optimize))
                         }
                         Button(
                             onClick = {
@@ -143,12 +156,16 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
-                        ) { Text("Построить из CSV") }
+                        ) { Text(stringResource(R.string.decision_tree_build_from_csv)) }
                     }
                 }
+
                 TreeScreenState.SURVEY -> {
                     val feature = dynamicFeatures[stepIndex]
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(
+                        Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
                         LinearProgressIndicator(
                             progress = { (stepIndex + 1).toFloat() / dynamicFeatures.size },
                             modifier = Modifier.fillMaxWidth(),
@@ -159,15 +176,23 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                         feature.options.forEach { option ->
                             val isSelected = answers[feature.key] == option.key
                             Card(
-                                modifier = Modifier.fillMaxWidth().clickable {
-                                    answers = answers + (feature.key to option.key)
-                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        answers = answers + (feature.key to option.key)
+                                    },
                                 colors = CardDefaults.cardColors(
                                     containerColor = if (isSelected) TsuBlue.copy(0.1f) else Color.Transparent
                                 ),
-                                border = BorderStroke(1.dp, if (isSelected) TsuBlue else Color.LightGray)
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isSelected) TsuBlue else Color.LightGray
+                                )
                             ) {
-                                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    Modifier.padding(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     Text(option.label, Modifier.weight(1f))
                                     if (isSelected) Icon(Icons.Default.Check, null, tint = TsuBlue)
                                 }
@@ -178,7 +203,8 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                             onClick = {
                                 if (stepIndex < dynamicFeatures.size - 1) stepIndex++
                                 else {
-                                    result = treeRoot?.let { DecisionTreeBuilder.predict(it, answers) }
+                                    result =
+                                        treeRoot?.let { DecisionTreeBuilder.predict(it, answers) }
                                     screenState = TreeScreenState.RESULT
                                 }
                             },
@@ -186,25 +212,57 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = TsuBlue)
                         ) {
-                            Text(if (stepIndex < dynamicFeatures.size - 1) "Далее" else "Результат")
+                            Text(
+                                if (stepIndex < dynamicFeatures.size - 1) {
+                                    stringResource(R.string.decision_tree_next)
+                                } else {
+                                    stringResource(R.string.decision_tree_result)
+                                }
+                            )
                         }
                     }
                 }
+
                 TreeScreenState.RESULT -> {
                     result?.let { res ->
-                        LazyColumn(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LazyColumn(
+                            Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
                             item {
                                 Card(colors = CardDefaults.cardColors(containerColor = TsuBlue)) {
-                                    Column(Modifier.padding(24.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("Рекомендация:", color = Color.White)
-                                        Text(res.label, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Column(
+                                        Modifier
+                                            .padding(24.dp)
+                                            .fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.decision_tree_recommendation),
+                                            color = Color.White
+                                        )
+                                        Text(
+                                            res.label,
+                                            fontSize = 24.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
                                     }
                                 }
-                                Text("Ход решения:", Modifier.padding(vertical = 12.dp), fontWeight = FontWeight.Bold)
+                                Text(
+                                    stringResource(R.string.decision_tree_decision_path),
+                                    Modifier.padding(vertical = 12.dp),
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                             itemsIndexed(res.path) { index, step ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(24.dp).background(TsuGold, RoundedCornerShape(12.dp)), Alignment.Center) {
+                                    Box(
+                                        Modifier
+                                            .size(24.dp)
+                                            .background(TsuGold, RoundedCornerShape(12.dp)),
+                                        Alignment.Center
+                                    ) {
                                         Text("${index + 1}", color = Color.White, fontSize = 12.sp)
                                     }
                                     Column(Modifier.padding(start = 12.dp)) {
@@ -214,8 +272,13 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                                 }
                             }
                             item {
-                                Button(onClick = { screenState = TreeScreenState.INPUT }, Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                                    Text("Заново")
+                                Button(
+                                    onClick = { screenState = TreeScreenState.INPUT },
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 16.dp)
+                                ) {
+                                    Text(stringResource(R.string.decision_tree_again))
                                 }
                             }
                         }

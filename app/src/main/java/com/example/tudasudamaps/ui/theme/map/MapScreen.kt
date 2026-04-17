@@ -45,6 +45,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -64,27 +65,36 @@ private fun isBlocked(r: Int, g: Int, b: Int): Boolean {
     if (b > r + 20 && b > 150) return true
     if (r > 140 && r > g * 2.0 && r > b * 2.0) return true
     if (r in 151..231 && g in 141..221 && b in 131..214
-        && kotlin.math.abs(r - g) < 22 && kotlin.math.abs(g - b) < 22) return true
+        && kotlin.math.abs(r - g) < 22 && kotlin.math.abs(g - b) < 22
+    ) return true
     return false
 }
 
 private fun formatTime(pathPixels: Int): String {
     val meters = pathPixels * METERS_PER_PIXEL
     val seconds = (meters / WALK_SPEED_MPS).toInt()
-    return when {
-        seconds < 60 -> "~$seconds сек"
-        else -> "~${seconds / 60} мин ${seconds % 60} сек"
+    return if (seconds < 60) {
+        "~$seconds ${stringResource(R.string.seconds_short)}"
+    } else {
+        "~${seconds / 60} ${stringResource(R.string.minutes_short)} ${seconds % 60} ${
+            stringResource(
+                R.string.seconds_short
+            )
+        }"
     }
 }
 
 private fun colorToDescription(r: Int, g: Int, b: Int): String {
-    if (g > r + 15 && g > b + 15 && g > 140) return "Растительность"
-    if (b > r + 20 && b > 150) return "Вода"
-    if (r > 140 && r > g * 2.0 && r > b * 2.0) return "Помеченное здание"
-    if (r in 151..231 && g in 141..221 && b in 131..214
-        && kotlin.math.abs(r - g) < 22 && kotlin.math.abs(g - b) < 22) return "Здание"
-    if (r > 220 && g in 140..210 && b < 180 && r - b > 50) return "Дорога"
-    return "Тротуар / фон"
+    return when {
+        g > r + 15 && g > b + 15 && g > 140 -> stringResource(R.string.map_vegetation)
+        b > r + 20 && b > 150 -> stringResource(R.string.map_water)
+        r > 140 && r > g * 2.0 && r > b * 2.0 -> stringResource(R.string.map_marked_building)
+        r in 151..231 && g in 141..221 && b in 131..214
+                && kotlin.math.abs(r - g) < 22 && kotlin.math.abs(g - b) < 22 -> stringResource(R.string.map_building)
+
+        r > 220 && g in 140..210 && b < 180 && r - b > 50 -> stringResource(R.string.map_road)
+        else -> stringResource(R.string.map_sidewalk)
+    }
 }
 
 private class MapData(
@@ -166,7 +176,7 @@ fun MapScreen(
     var offsetX by remember { mutableFloatStateOf(0f) }
     var offsetY by remember { mutableFloatStateOf(0f) }
     var boxSize by remember { mutableStateOf(IntSize.Zero) }
-    var tapInfo by remember { mutableStateOf("Загрузка карты…") }
+    var tapInfo by remember { mutableStateOf(stringResource(R.string.map_loading)) }
     var tapMode by remember { mutableStateOf(TapMode.SET_START) }
     var startPoint by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var endPoint by remember {
@@ -257,28 +267,30 @@ fun MapScreen(
         val userSet = appState.userPosition != null
         when {
             isMultiRoute -> {
-                tapInfo = "Построение маршрута…"
+                tapInfo = stringResource(R.string.map_route_building)
                 tapMode = if (userSet) TapMode.SET_END else TapMode.SET_START
             }
+
             targetX >= 0 && targetY >= 0 -> {
                 val snapped = withContext(Dispatchers.Default) {
                     snapToNearestWalkable(targetX, targetY, loaded.walkable)
                 }
                 endPoint = snapped
                 if (userSet) {
-                    tapInfo = "Маршрут от вашего места"
+                    tapInfo = stringResource(R.string.map_route_from_you)
                     tapMode = TapMode.SET_END
                 } else {
-                    tapInfo = "Финиш задан. Тапните старт"
+                    tapInfo = stringResource(R.string.map_finish_set_tap_start)
                     tapMode = TapMode.SET_START
                 }
             }
+
             else -> {
                 if (userSet) {
-                    tapInfo = "Ваше место задано. Тапните финиш"
+                    tapInfo = stringResource(R.string.map_your_place_set_tap_finish)
                     tapMode = TapMode.SET_END
                 } else {
-                    tapInfo = "Тапните старт на карте"
+                    tapInfo = stringResource(R.string.map_tap_start)
                     tapMode = TapMode.SET_START
                 }
             }
@@ -302,7 +314,8 @@ fun MapScreen(
         pathPoints = result.first
         isCalculating = false
         if (pathPoints.isNotEmpty()) {
-            tapInfo = "Путь построен • ${formatTime(pathPoints.size)}"
+            tapInfo =
+                stringResource(R.string.map_route_built_with_time, formatTime(pathPoints.size))
         }
     }
 
@@ -344,8 +357,11 @@ fun MapScreen(
         multiPathPoints = segments
         isCalculating = false
         val totalSteps = segments.sumOf { it.size }
-        tapInfo = if (!anyFailed) "Маршрут построен • ${formatTime(totalSteps)}"
-        else "Путь построен частично"
+        tapInfo = if (!anyFailed) {
+            stringResource(R.string.map_route_built_multi, formatTime(totalSteps))
+        } else {
+            stringResource(R.string.map_route_partial)
+        }
     }
 
     Column(
@@ -358,10 +374,13 @@ fun MapScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.back)
+                )
             }
             Text(
-                text = "Карта Томска",
+                text = stringResource(R.string.map_title),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -378,26 +397,26 @@ fun MapScreen(
                 FilterChip(
                     selected = tapMode == TapMode.SET_START,
                     onClick = { tapMode = TapMode.SET_START },
-                    label = { Text("Старт") },
+                    label = { Text(stringResource(R.string.map_start_label)) },
                     modifier = Modifier.weight(1f)
                 )
                 FilterChip(
                     selected = tapMode == TapMode.SET_END,
                     onClick = { tapMode = TapMode.SET_END },
-                    label = { Text("Финиш") },
+                    label = { Text(stringResource(R.string.map_finish_label)) },
                     modifier = Modifier.weight(1f)
                 )
                 FilterChip(
                     selected = tapMode == TapMode.SET_USER,
                     onClick = { tapMode = TapMode.SET_USER },
-                    label = { Text("Моё место") },
+                    label = { Text(stringResource(R.string.map_my_place_label)) },
                     modifier = Modifier.weight(1f)
                 )
             }
         }
 
         Text(
-            text = if (isCalculating) "Вычисляем маршрут…" else tapInfo,
+            text = if (isCalculating) stringResource(R.string.map_calculating) else tapInfo,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
@@ -438,22 +457,24 @@ fun MapScreen(
 
                         if (isMultiRoute) {
                             startPoint = snapped
-                            tapInfo = "Старт переопределен"
+                            tapInfo = stringResource(R.string.map_start_redefined)
                         } else {
                             when (tapMode) {
                                 TapMode.SET_START -> {
                                     startPoint = snapped
-                                    tapInfo = "Старт: $desc"
+                                    tapInfo = stringResource(R.string.map_start_with_desc, desc)
                                     tapMode = TapMode.SET_END
                                 }
+
                                 TapMode.SET_END -> {
                                     endPoint = snapped
-                                    tapInfo = "Финиш: $desc"
+                                    tapInfo = stringResource(R.string.map_finish_with_desc, desc)
                                     tapMode = TapMode.SET_START
                                 }
+
                                 TapMode.SET_USER -> {
                                     appState.updateUserPosition(snapped.first, snapped.second)
-                                    tapInfo = "Место отмечено"
+                                    tapInfo = stringResource(R.string.map_place_marked)
                                 }
                             }
                         }
@@ -462,7 +483,7 @@ fun MapScreen(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.tomsk_marked),
-                contentDescription = "Карта Томска",
+                contentDescription = stringResource(R.string.map_title),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
@@ -481,7 +502,12 @@ fun MapScreen(
 
                     if (isMultiRoute) {
                         multiPathPoints.forEachIndexed { index, points ->
-                            buildAndDrawPath(points, md, segmentColors[index % segmentColors.size], strokeW)
+                            buildAndDrawPath(
+                                points,
+                                md,
+                                segmentColors[index % segmentColors.size],
+                                strokeW
+                            )
                         }
                         snappedWaypoints.forEachIndexed { index, pt ->
                             drawMarker(pt, md, segmentColors[(index + 1) % segmentColors.size])
@@ -508,16 +534,21 @@ fun MapScreen(
                     startPoint = null; endPoint = null
                     pathPoints = emptyList()
                     multiPathPoints = emptyList()
-                    tapInfo = if (appState.userPosition != null) "Ваше место задано. Тапните финиш" else "Тапните старт на карте"
-                    tapMode = if (appState.userPosition != null) TapMode.SET_END else TapMode.SET_START
+                    tapInfo = if (appState.userPosition != null) {
+                        stringResource(R.string.map_your_place_set_tap_finish)
+                    } else {
+                        stringResource(R.string.map_tap_start)
+                    }
+                    tapMode =
+                        if (appState.userPosition != null) TapMode.SET_END else TapMode.SET_START
                 },
                 modifier = Modifier.weight(1f)
-            ) { Text("Сбросить") }
+            ) { Text(stringResource(R.string.map_button_reset)) }
 
             Button(
                 onClick = onBack,
                 modifier = Modifier.weight(1f)
-            ) { Text("Назад") }
+            ) { Text(stringResource(R.string.map_button_back)) }
         }
     }
 }

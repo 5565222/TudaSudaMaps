@@ -30,10 +30,12 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.tudasudamaps.R
 import com.example.tudasudamaps.models.FoodPlace
 import com.example.tudasudamaps.models.PriceLevel
 import com.example.tudasudamaps.ui.theme.ErrorRed
@@ -53,9 +55,9 @@ fun PlaceDetailScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Заведение не найдено")
+            Text(stringResource(R.string.place_not_found))
             Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = onBack) { Text("Назад") }
+            Button(onClick = onBack) { Text(stringResource(R.string.back)) }
         }
         return
     }
@@ -74,7 +76,7 @@ fun PlaceDetailScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад"
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
                 },
@@ -85,7 +87,7 @@ fun PlaceDetailScreen(
                                 Icons.Default.Favorite
                             else
                                 Icons.Default.FavoriteBorder,
-                            contentDescription = "Избранное",
+                            contentDescription = stringResource(R.string.nav_favorites),
                             tint = if (place.isFavorite)
                                 ErrorRed
                             else
@@ -120,33 +122,42 @@ fun PlaceDetailScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        val (weekdayOpen, weekdayClose) = Pair(place.weekdayOpen, place.weekdayClose)
-                        val (weekendOpen, weekendClose) = Pair(place.weekendOpen, place.weekendClose)
-                        InfoRow(
-                            label = "Пн-Пт:",
-                            value = "${weekdayOpen}:00 — ${weekdayClose}:00"
+                        val (weekdayOpen, weekdayClose) = Pair(
+                            place.weekdayOpen,
+                            place.weekdayClose
+                        )
+                        val (weekendOpen, weekendClose) = Pair(
+                            place.weekendOpen,
+                            place.weekendClose
                         )
                         InfoRow(
-                            label = "Сб:",
-                            value = "${weekendOpen}:00 — ${weekendClose}:00"
+                            label = stringResource(R.string.place_mon_fri),
+                            value = stringResource(R.string.hours_format, weekdayOpen, weekdayClose)
                         )
                         InfoRow(
-                            label = "Уровень цен:",
+                            label = stringResource(R.string.place_sat),
+                            value = stringResource(R.string.hours_format, weekendOpen, weekendClose)
+                        )
+                        InfoRow(
+                            label = stringResource(R.string.place_price_level),
                             value = when (place.priceLevel) {
-                                PriceLevel.Low -> "Низкий"
-                                PriceLevel.Medium -> "Средний"
-                                PriceLevel.High -> "Высокий"
+                                PriceLevel.Low -> stringResource(R.string.place_price_low)
+                                PriceLevel.Medium -> stringResource(R.string.place_price_medium)
+                                PriceLevel.High -> stringResource(R.string.place_price_high)
                             }
                         )
                         if (place.hasDisposableWare) {
                             Row {
                                 Text(
-                                    text = "Одноразовая посуда:",
+                                    text = "${stringResource(R.string.disposable_ware)}:",
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(text = "Доступна", color = SuccessGreen)
+                                Text(
+                                    text = stringResource(R.string.place_disposable_available),
+                                    color = SuccessGreen
+                                )
                             }
                         }
                     }
@@ -158,14 +169,14 @@ fun PlaceDetailScreen(
                     onClick = { onNavigateToMap(place.x, place.y) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Построить маршрут")
+                    Text(stringResource(R.string.place_build_route))
                 }
             }
 
             if (place.menu.isNotEmpty()) {
                 item {
                     Text(
-                        text = "Меню",
+                        text = stringResource(R.string.place_menu),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -183,7 +194,7 @@ fun PlaceDetailScreen(
                         )
                     ) {
                         Text(
-                            text = "Меню временно отсутствует",
+                            text = stringResource(R.string.place_menu_unavailable),
                             modifier = Modifier.padding(16.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

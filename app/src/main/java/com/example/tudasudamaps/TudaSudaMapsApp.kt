@@ -54,10 +54,12 @@ private fun MainAppContent() {
                                 AppDestinations.HOME -> navController.navigate(Routes.HOME) {
                                     popUpTo(Routes.HOME) { inclusive = true }
                                 }
+
                                 AppDestinations.FAVORITES -> navController.navigate(Routes.FAVORITES) {
                                     popUpTo(Routes.FAVORITES) { inclusive = true }
                                 }
-                                AppDestinations.PROFILE -> { }
+
+                                AppDestinations.PROFILE -> {}
                             }
                         }
                     )
@@ -71,11 +73,13 @@ private fun MainAppContent() {
                 navController = navController,
                 paddingValues = paddingValues
             )
+
             AppDestinations.FAVORITES -> AppNavigation(
                 appState = appState,
                 navController = navController,
                 paddingValues = paddingValues
             )
+
             AppDestinations.PROFILE -> ProfileScreen(
                 paddingValues = paddingValues
             )

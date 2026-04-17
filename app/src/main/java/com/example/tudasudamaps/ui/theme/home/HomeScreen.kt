@@ -27,10 +27,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.tudasudamaps.R
 import com.example.tudasudamaps.models.FoodPlace
 import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.ErrorRed
@@ -60,7 +62,7 @@ fun HomeScreen(
             OutlinedTextField(
                 value = appState.searchQuery,
                 onValueChange = { appState.updateSearchQuery(it) },
-                placeholder = { Text("Найти заведение...") },
+                placeholder = { Text(stringResource(R.string.search_placeholder)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
@@ -71,9 +73,15 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(onClick = onNavigateToRoute, modifier = Modifier.weight(1f)) { Text("Карта") }
-                Button(onClick = onNavigateToFood, modifier = Modifier.weight(1f)) { Text("Обед") }
-                Button(onClick = onNavigateToCoworking, modifier = Modifier.weight(1f)) { Text("Учёба") }
+                Button(onClick = onNavigateToRoute, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.button_map))
+                }
+                Button(onClick = onNavigateToFood, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.button_lunch))
+                }
+                Button(onClick = onNavigateToCoworking, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.button_study))
+                }
             }
         }
         item {
@@ -82,10 +90,10 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(onClick = onNavigateToNeural, modifier = Modifier.weight(1f)) {
-                    Text("Оценить")
+                    Text(stringResource(R.string.button_rate))
                 }
                 Button(onClick = onNavigateToDecisionTree, modifier = Modifier.weight(1f)) {
-                    Text("Куда пойти?")
+                    Text(stringResource(R.string.button_where_to_go))
                 }
             }
         }
@@ -94,12 +102,12 @@ fun HomeScreen(
                 onClick = onNavigateToClustering,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Кластеры заведений")
+                Text(stringResource(R.string.button_clusters))
             }
         }
         item {
             Text(
-                text = "Заведения",
+                text = stringResource(R.string.section_places),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -122,12 +130,16 @@ fun PlaceCard(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -139,17 +151,21 @@ fun PlaceCard(
                 Spacer(modifier = Modifier.height(4.dp))
                 val (openHour, closeHour) = place.getCurrentHours()
                 Text(
-                    "${openHour}:00 — ${closeHour}:00",
+                    stringResource(R.string.hours_format, openHour, closeHour),
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (place.hasDisposableWare) {
-                    Text("Одноразовая посуда", fontSize = 11.sp, color = SuccessGreen)
+                    Text(
+                        stringResource(R.string.disposable_ware),
+                        fontSize = 11.sp,
+                        color = SuccessGreen
+                    )
                 }
             }
             IconButton(onClick = onFavoriteClick) {
                 Icon(
                     imageVector = if (place.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = "Избранное",
+                    contentDescription = stringResource(R.string.nav_favorites),
                     tint = if (place.isFavorite) ErrorRed else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

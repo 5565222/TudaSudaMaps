@@ -1,6 +1,5 @@
 package com.example.tudasudamaps.ui.theme.neural
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -82,7 +81,6 @@ fun NeuralScreen(appState: AppState, onBack: () -> Unit) {
         val sx = if (x0 < x1) 1 else -1
         val sy = if (y0 < y1) 1 else -1
         var err = dx - dy
-
         while (true) {
             setPixel(x, y)
             if (x == x1 && y == y1) break
@@ -108,15 +106,14 @@ fun NeuralScreen(appState: AppState, onBack: () -> Unit) {
 
     fun triggerRecognition() {
         recognizeJob?.cancel()
-        recognizeJob = scope.launch {
-            val bitmap = Bitmap.createBitmap(GRID_SIZE, GRID_SIZE, Bitmap.Config.ARGB_8888)
-            for (y in 0 until GRID_SIZE) {
-                for (x in 0 until GRID_SIZE) {
-                    val color = if (pixels[y][x]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
-                    bitmap.setPixel(x, y, color)
-                }
+        recognizeJob = scope.launch(Dispatchers.Default) {
+            val input = (0 until GRID_SIZE).flatMap { y ->
+                (0 until GRID_SIZE).map { x -> if (pixels[y][x]) 1 else 0 }
             }
-            recognizedDigit = recognizer.predict(bitmap)
+            val result = recognizer.predict(input)
+            kotlinx.coroutines.withContext(Dispatchers.Main) {
+                recognizedDigit = result
+            }
         }
     }
 
@@ -176,7 +173,6 @@ fun NeuralScreen(appState: AppState, onBack: () -> Unit) {
                             val cellH = size.height / GRID_SIZE
                             val x = (change.position.x / cellW).toInt().coerceIn(0, GRID_SIZE - 1)
                             val y = (change.position.y / cellH).toInt().coerceIn(0, GRID_SIZE - 1)
-
                             if (lastX != -1 && lastY != -1) {
                                 drawLineBresenham(lastX, lastY, x, y)
                             }

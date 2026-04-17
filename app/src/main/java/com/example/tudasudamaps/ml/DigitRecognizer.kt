@@ -1,66 +1,45 @@
 package com.example.tudasudamaps.ml
 
 import android.content.Context
-import android.graphics.Bitmap
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.get
-import androidx.core.graphics.scale
-import org.tensorflow.lite.Interpreter
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
-class DigitRecognizer(context: Context) {
+class DigitRecognizer(private val context: Context) {
 
-    private val interpreter: Interpreter
+    private val w0: List<List<Double>> by lazy { loadWeights("W0.txt") }
+    private val b0: List<Double> by lazy { loadBiases("b0.txt") }
+    private val w1: List<List<Double>> by lazy { loadWeights("W1.txt") }
+    private val b1: List<Double> by lazy { loadBiases("b1.txt") }
+    private val w2: List<List<Double>> by lazy { loadWeights("W2.txt") }
+    private val b2: List<Double> by lazy { loadBiases("b2.txt") }
 
-    init {
-        val model = context.assets.open("digit_recognizer.tflite")
-            .readBytes()
-        val buffer = ByteBuffer.allocateDirect(model.size).apply {
-            order(ByteOrder.nativeOrder())
-            put(model)
+    private fun loadWeights(name: String): List<List<Double>> =
+        context.assets.open(name).bufferedReader().use { reader ->
+            reader.readLines()
+                .filter { it.isNotBlank() }
+                .map { line -> line.trim().split(" ").map { it.toDouble() } }
         }
-        interpreter = Interpreter(buffer)
+
+    private fun loadBiases(name: String): List<Double> =
+        context.assets.open(name).bufferedReader().use { reader ->
+            reader.readLines()
+                .filter { it.isNotBlank() }
+                .map { it.trim().toDouble() }
+        }
+
+    private fun layerForward(
+        input: List<Double>,
+        weights: List<List<Double>>,
+        biases: List<Double>,
+        relu: Boolean
+    ): List<Double> = weights.indices.map { i ->
+        val z = input.zip(weights[i]).sumOf { (x, w) -> x * w } + biases[i]
+        if (relu) maxOf(0.0, z) else z
     }
 
-    fun predict(bitmap: Bitmap): Int {
-        val scaled = bitmap.scale(50, 50)
-        val centered = centerDigit(scaled)
-
-        val input = ByteBuffer.allocateDirect(1 * 50 * 50 * 1 * 4).apply {
-            order(ByteOrder.nativeOrder())
-            for (y in 0 until 50) {
-                for (x in 0 until 50) {
-                    val pixel = centered[x, y] and 0xFF
-                    putFloat(if (pixel < 128) 1f else 0f)
-                }
-            }
-        }
-
-        val output = Array(1) { FloatArray(10) }
-        interpreter.run(input, output)
-
-        return output[0].indices.maxByOrNull { output[0][it] } ?: 0
+    fun predict(pixels: List<Int>): Int {
+        val x = pixels.map { it.toDouble() }
+        val h0 = layerForward(x, w0, b0, relu = true)
+        val h1 = layerForward(h0, w1, b1, relu = true)
+        val h2 = layerForward(h1, w2, b2, relu = false)
+        return h2.indices.maxByOrNull { h2[it] } ?: 0
     }
-
-    private fun centerDigit(src: Bitmap): Bitmap {
-        var minX = 50; var maxX = 0; var minY = 50; var maxY = 0
-        for (y in 0 until 50) for (x in 0 until 50) {
-            if ((src[x, y] and 0xFF) < 128) {
-                if (x < minX) minX = x; if (x > maxX) maxX = x
-                if (y < minY) minY = y; if (y > maxY) maxY = y
-            }
-        }
-        if (minX > maxX) return src
-
-        val result = createBitmap(50, 50).also {
-            it.eraseColor(android.graphics.Color.WHITE)
-        }
-        val crop = Bitmap.createBitmap(src, minX, minY, maxX - minX + 1, maxY - minY + 1)
-        val scaled44 = crop.scale(44, 44)
-        android.graphics.Canvas(result).drawBitmap(scaled44, 3f, 3f, null)
-        return result
-    }
-
-    fun close() = interpreter.close()
 }

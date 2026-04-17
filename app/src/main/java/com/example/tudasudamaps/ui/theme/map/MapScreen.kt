@@ -2,7 +2,6 @@ package com.example.tudasudamaps.ui.theme.map
 
 import android.content.Context
 import android.graphics.BitmapFactory
-import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -239,8 +238,10 @@ fun MapScreen(
             val pt = mapToScreen(points[i].first, points[i].second, md)
             path.lineTo(pt.x, pt.y)
         }
-        drawPath(path = path, color = color,
-            style = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(
+            path = path, color = color,
+            style = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
     }
 
     fun DrawScope.drawMarker(point: Pair<Int, Int>, md: MapData, color: Color) {
@@ -284,15 +285,21 @@ fun MapScreen(
         }
     }
 
-    LaunchedEffect(effectiveStart, endPoint) {
+    LaunchedEffect(effectiveStart, endPoint, mapData) {
         if (isMultiRoute) return@LaunchedEffect
         val data = mapData ?: return@LaunchedEffect
-        val s = effectiveStart ?: return@LaunchedEffect
+        val rawS = effectiveStart ?: return@LaunchedEffect
         val e = endPoint ?: return@LaunchedEffect
         isCalculating = true
-        pathPoints = withContext(Dispatchers.Default) {
+
+        val s = withContext(Dispatchers.Default) {
+            snapToNearestWalkable(rawS.first, rawS.second, data.walkable)
+        }
+
+        val result = withContext(Dispatchers.Default) {
             AStarPathfinder.findPath(data.walkable, s.first, s.second, e.first, e.second)
         }
+        pathPoints = result.first
         isCalculating = false
         if (pathPoints.isNotEmpty()) {
             tapInfo = "Путь построен • ${formatTime(pathPoints.size)}"
@@ -312,9 +319,13 @@ fun MapScreen(
     LaunchedEffect(effectiveStart, snappedWaypoints, mapData) {
         if (!isMultiRoute) return@LaunchedEffect
         val data = mapData ?: return@LaunchedEffect
-        val s = effectiveStart ?: return@LaunchedEffect
+        val rawS = effectiveStart ?: return@LaunchedEffect
         if (snappedWaypoints.isEmpty()) return@LaunchedEffect
-        
+
+        val s = withContext(Dispatchers.Default) {
+            snapToNearestWalkable(rawS.first, rawS.second, data.walkable)
+        }
+
         isCalculating = true
         val allPoints = listOf(s) + snappedWaypoints
         val segments = mutableListOf<List<Pair<Int, Int>>>()
@@ -325,7 +336,7 @@ fun MapScreen(
                     data.walkable,
                     allPoints[i].first, allPoints[i].second,
                     allPoints[i + 1].first, allPoints[i + 1].second
-                )
+                ).first
             }
             if (seg.isEmpty()) anyFailed = true
             segments.add(seg)
@@ -333,11 +344,8 @@ fun MapScreen(
         multiPathPoints = segments
         isCalculating = false
         val totalSteps = segments.sumOf { it.size }
-        if (!anyFailed) {
-            tapInfo = "Маршрут построен • ${formatTime(totalSteps)}"
-        } else {
-            tapInfo = "Путь построен частично"
-        }
+        tapInfo = if (!anyFailed) "Маршрут построен • ${formatTime(totalSteps)}"
+        else "Путь построен частично"
     }
 
     Column(
@@ -470,7 +478,7 @@ fun MapScreen(
             if (md != null) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val strokeW = (6f * scale).coerceAtLeast(4f)
-                    
+
                     if (isMultiRoute) {
                         multiPathPoints.forEachIndexed { index, points ->
                             buildAndDrawPath(points, md, segmentColors[index % segmentColors.size], strokeW)

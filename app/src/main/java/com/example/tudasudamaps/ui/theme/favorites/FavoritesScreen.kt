@@ -9,12 +9,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
 import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.home.PlaceCard
 
 @Composable
-fun FavoritesScreen(appState: AppState, navController: NavHostController) {
+fun FavoritesScreen(
+    appState: AppState,
+    onPlaceClick: (Int) -> Unit
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(32.dp),
@@ -28,7 +30,7 @@ fun FavoritesScreen(appState: AppState, navController: NavHostController) {
             PlaceCard(
                 place = place,
                 onFavoriteClick = { appState.redactFavorite(place.id) },
-                onClick = { navController.navigate("place_detail/${place.id}") }
+                onClick = { onPlaceClick(place.id) }
             )
         }
     }

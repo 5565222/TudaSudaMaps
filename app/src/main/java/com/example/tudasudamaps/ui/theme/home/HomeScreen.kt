@@ -45,6 +45,7 @@ fun HomeScreen(
     onNavigateToCoworking: () -> Unit,
     onNavigateToNeural: () -> Unit,
     onNavigateToDecisionTree: () -> Unit,
+    onNavigateToClustering: () -> Unit,
     onPlaceClick: (Int) -> Unit
 ) {
     LazyColumn(
@@ -83,6 +84,14 @@ fun HomeScreen(
                 Button(onClick = onNavigateToDecisionTree, modifier = Modifier.weight(1f)) {
                     Text("Куда пойти?")
                 }
+            }
+        }
+        item {
+            Button(
+                onClick = onNavigateToClustering,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Кластеры заведений")
             }
         }
         item {

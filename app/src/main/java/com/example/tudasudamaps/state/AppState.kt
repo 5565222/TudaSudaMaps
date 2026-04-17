@@ -300,8 +300,8 @@ fun createAppState() = AppState(
         FoodPlace(
             id = 7,
             name = "Научка ленина 34а",
-            x = 730,
-            y = 781,
+            x = 767,
+            y = 779,
             weekdayOpen = 9,
             weekdayClose = 20,
             weekendOpen = 10,
@@ -336,8 +336,8 @@ fun createAppState() = AppState(
         FoodPlace(
             id = 9,
             name = "Гербарий ленина 55",
-            x = 864,
-            y = 531,
+            x = 862,
+            y = 528,
             weekdayOpen = 9,
             weekdayClose = 23,
             weekendOpen = 9,
@@ -358,8 +358,8 @@ fun createAppState() = AppState(
         FoodPlace(
             id = 10,
             name = "Baba Roma ленина 63",
-            x = 840,
-            y = 414,
+            x = 843,
+            y = 422,
             weekdayOpen = 8,
             weekdayClose = 21,
             weekendOpen = 9,

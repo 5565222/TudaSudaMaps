@@ -8,13 +8,13 @@ object AStarPathfinder {
         grid: Array<BooleanArray>,
         startX: Int, startY: Int,
         endX: Int, endY: Int
-    ): List<Pair<Int, Int>> {
+    ): Pair<List<Pair<Int, Int>>, Float> {
         val width = grid[0].size
         val height = grid.size
 
-        if (startX !in 0 until width || startY !in 0 until height) return emptyList()
-        if (endX !in 0 until width || endY !in 0 until height) return emptyList()
-        if (!grid[startY][startX] || !grid[endY][endX]) return emptyList()
+        if (startX !in 0 until width || startY !in 0 until height) return Pair(emptyList(), Float.MAX_VALUE)
+        if (endX !in 0 until width || endY !in 0 until height) return Pair(emptyList(), Float.MAX_VALUE)
+        if (!grid[startY][startX] || !grid[endY][endX]) return Pair(emptyList(), Float.MAX_VALUE)
 
         val startId = startY * width + startX
         val endId = endY * width + endX
@@ -28,6 +28,9 @@ object AStarPathfinder {
         data class Node(val id: Int, val f: Float)
         val queue = PriorityQueue<Node>(compareBy { it.f })
         queue.add(Node(startId, 0f))
+
+        val ex = endId % width
+        val ey = endId / width
 
         while (queue.isNotEmpty()) {
             val node = queue.poll() ?: break
@@ -54,8 +57,8 @@ object AStarPathfinder {
                     if (newDist < dist[neighborId]) {
                         dist[neighborId] = newDist
                         cameFrom[neighborId] = current
-                        val dx = (nx - endX).toDouble()
-                        val dy = (ny - endY).toDouble()
+                        val dx = (nx - ex).toDouble()
+                        val dy = (ny - ey).toDouble()
                         val h = kotlin.math.sqrt(dx * dx + dy * dy).toFloat()
                         queue.add(Node(neighborId, newDist + h))
                     }
@@ -63,7 +66,7 @@ object AStarPathfinder {
             }
         }
 
-        if (cameFrom[endId] == -1 && startId != endId) return emptyList()
+        if (cameFrom[endId] == -1 && startId != endId) return Pair(emptyList(), Float.MAX_VALUE)
 
         val path = mutableListOf<Pair<Int, Int>>()
         var step = endId
@@ -71,6 +74,6 @@ object AStarPathfinder {
             path.add(Pair(step % width, step / width))
             step = cameFrom[step]
         }
-        return path.reversed()
+        return Pair(path.reversed(), dist[endId])
     }
 }

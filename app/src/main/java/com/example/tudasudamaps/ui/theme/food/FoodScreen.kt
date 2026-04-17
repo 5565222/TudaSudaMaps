@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,16 +31,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,7 +70,6 @@ import kotlinx.coroutines.withContext
 
 private enum class FoodScreenState { SELECT_FOOD, RUNNING, RESULT }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FoodScreen(
     appState: AppState,
@@ -98,6 +96,7 @@ fun FoodScreen(
         val result = withContext(Dispatchers.Default) {
             GeneticTSP.run(
                 places = requiredPlaces,
+                startPos = userPos,
                 generations = totalGenerations,
                 onIteration = { iter ->
                     currentIteration = iter
@@ -111,8 +110,8 @@ fun FoodScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Подбор маршрута для обеда") },
+            CustomTopAppBar(
+                title = "Подбор маршрута для обеда",
                 navigationIcon = {
                     IconButton(onClick = {
                         when (screenState) {
@@ -127,12 +126,7 @@ fun FoodScreen(
                     }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface
-                )
+                }
             )
         }
     ) { padding ->
@@ -161,6 +155,44 @@ fun FoodScreen(
                     onNavigateToMap(finalRoute.map { it.x }, finalRoute.map { it.y })
                 }
             )
+        }
+    }
+}
+
+@Composable
+private fun CustomTopAppBar(
+    title: String,
+    navigationIcon: @Composable (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 3.dp,
+        shadowElevation = 3.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (navigationIcon != null) {
+                navigationIcon()
+                Spacer(modifier = Modifier.width(4.dp))
+            }
+
+            Text(
+                text = title,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = if (navigationIcon == null) 16.dp else 0.dp),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            actions()
         }
     }
 }

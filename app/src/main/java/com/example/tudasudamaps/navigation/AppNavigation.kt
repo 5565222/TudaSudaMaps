@@ -7,14 +7,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.tudasudamaps.state.AppState
+import com.example.tudasudamaps.ui.theme.clustering.ClusteringScreen
 import com.example.tudasudamaps.ui.theme.coworking.CoworkingScreen
 import com.example.tudasudamaps.ui.theme.decisiontree.DecisionTreeScreen
+import com.example.tudasudamaps.ui.theme.favorites.FavoritesScreen
 import com.example.tudasudamaps.ui.theme.food.FoodScreen
 import com.example.tudasudamaps.ui.theme.home.HomeScreen
 import com.example.tudasudamaps.ui.theme.home.PlaceDetailScreen
 import com.example.tudasudamaps.ui.theme.map.MapScreen
 import com.example.tudasudamaps.ui.theme.neural.NeuralScreen
-import com.example.tudasudamaps.ui.theme.route.RouteScreen
 
 object Routes {
     const val HOME = "home"
@@ -26,6 +27,9 @@ object Routes {
     const val MAP = "map?targetX={targetX}&targetY={targetY}&waypointsX={waypointsX}&waypointsY={waypointsY}"
     const val MAP_BASE = "map"
     const val PLACE_DETAIL = "place_detail/{placeId}"
+    const val CLUSTERING = "clustering"
+    const val FAVORITES = "favorites"
+    const val FAVORITE_DETAIL = "favorite_detail/{placeId}"
 
     fun mapWithTarget(x: Int, y: Int) = "map?targetX=$x&targetY=$y&waypointsX=&waypointsY="
 
@@ -36,6 +40,7 @@ object Routes {
     }
 
     fun placeDetail(id: Int) = "place_detail/$id"
+    fun favoriteDetail(id: Int) = "favorite_detail/$id"
 }
 
 @Composable
@@ -56,7 +61,8 @@ fun AppNavigation(
                 onNavigateToCoworking = { navController.navigate(Routes.COWORKING) },
                 onNavigateToNeural = { navController.navigate(Routes.NEURAL) },
                 onNavigateToDecisionTree = { navController.navigate(Routes.DECISION_TREE) },
-                onPlaceClick = { id -> navController.navigate(Routes.placeDetail(id)) }
+                onPlaceClick = { id -> navController.navigate(Routes.placeDetail(id)) },
+                onNavigateToClustering = { navController.navigate(Routes.CLUSTERING) }
             )
         }
 
@@ -87,7 +93,10 @@ fun AppNavigation(
         }
 
         composable(Routes.ROUTE) {
-            RouteScreen(appState = appState, onBack = { navController.popBackStack() })
+            MapScreen(
+                appState = appState,
+                onBack = { navController.popBackStack() }
+            )
         }
 
         composable(Routes.FOOD) {
@@ -124,6 +133,40 @@ fun AppNavigation(
                 onBack = { navController.popBackStack() },
                 onFavoriteClick = { if (placeId != null) appState.redactFavorite(placeId) },
                 onNavigateToMap = { x, y -> navController.navigate(Routes.mapWithTarget(x, y)) }
+            )
+        }
+
+        composable(Routes.CLUSTERING) {
+            ClusteringScreen(
+                appState = appState,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.FAVORITES) {
+            FavoritesScreen(
+                appState = appState,
+                onPlaceClick = { id -> navController.navigate(Routes.favoriteDetail(id)) }
+            )
+        }
+
+        composable(
+            route = Routes.FAVORITE_DETAIL,
+            arguments = listOf(navArgument("placeId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val placeIdStr = backStackEntry.arguments?.getString("placeId")
+            val placeId = placeIdStr?.toIntOrNull()
+            val place = appState.places.find { it.id == placeId }
+            PlaceDetailScreen(
+                place = place,
+                onBack = { navController.popBackStack() },
+                onFavoriteClick = { if (placeId != null) appState.redactFavorite(placeId) },
+                onNavigateToMap = { x, y ->
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.HOME) { inclusive = true }
+                    }
+                    navController.navigate(Routes.mapWithTarget(x, y))
+                }
             )
         }
     }

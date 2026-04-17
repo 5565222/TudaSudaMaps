@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Туда-Суда</string>
+    <string name="app_name">Tuda-Suda</string>
     <string name="splash_subtitle">Карты ТГУ</string>
 
     <string name="nav_home">Главная</string>
@@ -123,11 +123,11 @@
 
     <string name="back">Назад</string>
     <string name="hours_format">%d:00 — %d:00</string>
-    <string name="rubles">₽</string>
-    <string name="rubles_two">₽₽</string>
-    <string name="rubles_three">₽₽₽</string>
+    <string name="rubles" translatable="false">₽</string>
+    <string name="rubles_two" translatable="false">₽₽</string>
+    <string name="rubles_three" translatable="false">₽₽₽</string>
     <string name="minutes_short">мин</string>
-    <string name="pixels_short">px</string>
+    <string name="pixels_short" translatable="false">px</string>
     <string name="seconds_short">сек</string>
     <string name="minutes_seconds_format">~%d мин %d сек</string>
     <string name="seconds_format">~%d сек</string>

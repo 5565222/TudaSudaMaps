@@ -70,30 +70,28 @@ private fun isBlocked(r: Int, g: Int, b: Int): Boolean {
     return false
 }
 
-private fun formatTime(pathPixels: Int): String {
+private fun formatTime(pathPixels: Int, context: Context): String {
     val meters = pathPixels * METERS_PER_PIXEL
     val seconds = (meters / WALK_SPEED_MPS).toInt()
+    val secStr = context.getString(R.string.seconds_short)
+    val minStr = context.getString(R.string.minutes_short)
     return if (seconds < 60) {
-        "~$seconds ${stringResource(R.string.seconds_short)}"
+        "~$seconds $secStr"
     } else {
-        "~${seconds / 60} ${stringResource(R.string.minutes_short)} ${seconds % 60} ${
-            stringResource(
-                R.string.seconds_short
-            )
-        }"
+        "~${seconds / 60} $minStr ${seconds % 60} $secStr"
     }
 }
 
-private fun colorToDescription(r: Int, g: Int, b: Int): String {
+private fun colorToDescription(r: Int, g: Int, b: Int, context: Context): String {
     return when {
-        g > r + 15 && g > b + 15 && g > 140 -> stringResource(R.string.map_vegetation)
-        b > r + 20 && b > 150 -> stringResource(R.string.map_water)
-        r > 140 && r > g * 2.0 && r > b * 2.0 -> stringResource(R.string.map_marked_building)
+        g > r + 15 && g > b + 15 && g > 140 -> context.getString(R.string.map_vegetation)
+        b > r + 20 && b > 150 -> context.getString(R.string.map_water)
+        r > 140 && r > g * 2.0 && r > b * 2.0 -> context.getString(R.string.map_marked_building)
         r in 151..231 && g in 141..221 && b in 131..214
-                && kotlin.math.abs(r - g) < 22 && kotlin.math.abs(g - b) < 22 -> stringResource(R.string.map_building)
+                && kotlin.math.abs(r - g) < 22 && kotlin.math.abs(g - b) < 22 -> context.getString(R.string.map_building)
 
-        r > 220 && g in 140..210 && b < 180 && r - b > 50 -> stringResource(R.string.map_road)
-        else -> stringResource(R.string.map_sidewalk)
+        r > 220 && g in 140..210 && b < 180 && r - b > 50 -> context.getString(R.string.map_road)
+        else -> context.getString(R.string.map_sidewalk)
     }
 }
 
@@ -176,7 +174,10 @@ fun MapScreen(
     var offsetX by remember { mutableFloatStateOf(0f) }
     var offsetY by remember { mutableFloatStateOf(0f) }
     var boxSize by remember { mutableStateOf(IntSize.Zero) }
-    var tapInfo by remember { mutableStateOf(stringResource(R.string.map_loading)) }
+
+    val initialTapInfo = stringResource(R.string.map_loading)
+    var tapInfo by remember { mutableStateOf(initialTapInfo) }
+
     var tapMode by remember { mutableStateOf(TapMode.SET_START) }
     var startPoint by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var endPoint by remember {
@@ -267,7 +268,7 @@ fun MapScreen(
         val userSet = appState.userPosition != null
         when {
             isMultiRoute -> {
-                tapInfo = stringResource(R.string.map_route_building)
+                tapInfo = context.getString(R.string.map_route_building)
                 tapMode = if (userSet) TapMode.SET_END else TapMode.SET_START
             }
 
@@ -277,20 +278,20 @@ fun MapScreen(
                 }
                 endPoint = snapped
                 if (userSet) {
-                    tapInfo = stringResource(R.string.map_route_from_you)
+                    tapInfo = context.getString(R.string.map_route_from_you)
                     tapMode = TapMode.SET_END
                 } else {
-                    tapInfo = stringResource(R.string.map_finish_set_tap_start)
+                    tapInfo = context.getString(R.string.map_finish_set_tap_start)
                     tapMode = TapMode.SET_START
                 }
             }
 
             else -> {
                 if (userSet) {
-                    tapInfo = stringResource(R.string.map_your_place_set_tap_finish)
+                    tapInfo = context.getString(R.string.map_your_place_set_tap_finish)
                     tapMode = TapMode.SET_END
                 } else {
-                    tapInfo = stringResource(R.string.map_tap_start)
+                    tapInfo = context.getString(R.string.map_tap_start)
                     tapMode = TapMode.SET_START
                 }
             }
@@ -314,8 +315,8 @@ fun MapScreen(
         pathPoints = result.first
         isCalculating = false
         if (pathPoints.isNotEmpty()) {
-            tapInfo =
-                stringResource(R.string.map_route_built_with_time, formatTime(pathPoints.size))
+            val timeStr = formatTime(pathPoints.size, context)
+            tapInfo = context.getString(R.string.map_route_built_with_time).replace("%s", timeStr)
         }
     }
 
@@ -358,9 +359,10 @@ fun MapScreen(
         isCalculating = false
         val totalSteps = segments.sumOf { it.size }
         tapInfo = if (!anyFailed) {
-            stringResource(R.string.map_route_built_multi, formatTime(totalSteps))
+            val timeStr = formatTime(totalSteps, context)
+            context.getString(R.string.map_route_built_multi).replace("%s", timeStr)
         } else {
-            stringResource(R.string.map_route_partial)
+            context.getString(R.string.map_route_partial)
         }
     }
 
@@ -452,29 +454,31 @@ fun MapScreen(
                         val r = (p shr 16) and 0xFF
                         val g = (p shr 8) and 0xFF
                         val b = p and 0xFF
-                        val desc = colorToDescription(r, g, b)
+                        val desc = colorToDescription(r, g, b, context)
                         val snapped = snapToNearestWalkable(mx, my, md.walkable)
 
                         if (isMultiRoute) {
                             startPoint = snapped
-                            tapInfo = stringResource(R.string.map_start_redefined)
+                            tapInfo = context.getString(R.string.map_start_redefined)
                         } else {
                             when (tapMode) {
                                 TapMode.SET_START -> {
                                     startPoint = snapped
-                                    tapInfo = stringResource(R.string.map_start_with_desc, desc)
+                                    tapInfo = context.getString(R.string.map_start_with_desc)
+                                        .replace("%s", desc)
                                     tapMode = TapMode.SET_END
                                 }
 
                                 TapMode.SET_END -> {
                                     endPoint = snapped
-                                    tapInfo = stringResource(R.string.map_finish_with_desc, desc)
+                                    tapInfo = context.getString(R.string.map_finish_with_desc)
+                                        .replace("%s", desc)
                                     tapMode = TapMode.SET_START
                                 }
 
                                 TapMode.SET_USER -> {
                                     appState.updateUserPosition(snapped.first, snapped.second)
-                                    tapInfo = stringResource(R.string.map_place_marked)
+                                    tapInfo = context.getString(R.string.map_place_marked)
                                 }
                             }
                         }
@@ -535,9 +539,9 @@ fun MapScreen(
                     pathPoints = emptyList()
                     multiPathPoints = emptyList()
                     tapInfo = if (appState.userPosition != null) {
-                        stringResource(R.string.map_your_place_set_tap_finish)
+                        context.getString(R.string.map_your_place_set_tap_finish)
                     } else {
-                        stringResource(R.string.map_tap_start)
+                        context.getString(R.string.map_tap_start)
                     }
                     tapMode =
                         if (appState.userPosition != null) TapMode.SET_END else TapMode.SET_START

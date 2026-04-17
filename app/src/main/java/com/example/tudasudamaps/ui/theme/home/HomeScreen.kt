@@ -51,6 +51,7 @@ fun HomeScreen(
     onNavigateToCoworking: () -> Unit,
     onNavigateToDecisionTree: () -> Unit,
     onNavigateToClustering: () -> Unit,
+    onNavigateToAco: () -> Unit,
     onPlaceClick: (Int) -> Unit
 ) {
     LazyColumn(
@@ -95,11 +96,22 @@ fun HomeScreen(
             }
         }
         item {
-            Button(
-                onClick = onNavigateToClustering,
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(stringResource(R.string.button_clusters))
+                Button(
+                    onClick = onNavigateToClustering,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(stringResource(R.string.button_clusters))
+                }
+                Button(
+                    onClick = onNavigateToAco,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Маршрут по роще")
+                }
             }
         }
         item {

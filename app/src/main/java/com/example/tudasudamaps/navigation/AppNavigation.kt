@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.tudasudamaps.state.AppState
+import com.example.tudasudamaps.ui.theme.aco.AcoScreen
 import com.example.tudasudamaps.ui.theme.clustering.ClusteringScreen
 import com.example.tudasudamaps.ui.theme.coworking.CoworkingScreen
 import com.example.tudasudamaps.ui.theme.decisiontree.DecisionTreeScreen
@@ -34,6 +35,7 @@ object Routes {
     const val FAVORITES = "favorites"
     const val FAVORITE_DETAIL = "favorite_detail/{placeId}"
     const val NEURAL_RATING = "neural_rating/{placeId}"
+    const val ACO = "aco"
 
     fun mapWithTarget(x: Int, y: Int) = "map?targetX=$x&targetY=$y&waypointsX=&waypointsY="
 
@@ -67,7 +69,8 @@ fun AppNavigation(
                 onNavigateToCoworking = { navController.navigate(Routes.COWORKING) },
                 onNavigateToDecisionTree = { navController.navigate(Routes.DECISION_TREE) },
                 onNavigateToClustering = { navController.navigate(Routes.CLUSTERING) },
-                onPlaceClick = { id -> navController.navigate(Routes.placeDetail(id)) }
+                onPlaceClick = { id -> navController.navigate(Routes.placeDetail(id)) },
+                onNavigateToAco = { navController.navigate(Routes.ACO) }
             )
         }
 
@@ -209,6 +212,14 @@ fun AppNavigation(
             } else {
                 navController.popBackStack()
             }
+        }
+
+        composable(Routes.ACO) {
+            AcoScreen(
+                appState = appState,
+                paddingValues = paddingValues,
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }

@@ -1,4 +1,4 @@
-package com.example.tudasudamaps.models
+    package com.example.tudasudamaps.models
 
 data class MapPoint (
     val x: Int,

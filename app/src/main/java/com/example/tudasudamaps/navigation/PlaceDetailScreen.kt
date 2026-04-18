@@ -46,7 +46,7 @@ import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.ErrorRed
 import com.example.tudasudamaps.ui.theme.SuccessGreen
 import com.example.tudasudamaps.ui.theme.TsuBlue
-import com.example.tudasudamaps.ui.theme.TsuGold
+import com.example.tudasudamaps.ui.theme.TsuWhite
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -148,7 +148,7 @@ fun PlaceDetailScreen(
                                 Icon(
                                     Icons.Default.Star,
                                     null,
-                                    tint = TsuGold,
+                                    tint = TsuWhite,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))

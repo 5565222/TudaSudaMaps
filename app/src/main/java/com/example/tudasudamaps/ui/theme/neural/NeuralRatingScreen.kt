@@ -57,7 +57,7 @@ import com.example.tudasudamaps.R
 import com.example.tudasudamaps.ml.DigitRecognizer
 import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.TsuBlue
-import com.example.tudasudamaps.ui.theme.TsuGold
+import com.example.tudasudamaps.ui.theme.TsuWhite
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -274,7 +274,7 @@ fun NeuralRatingScreen(
                 Box(
                     modifier = Modifier
                         .size(48.dp)
-                        .background(TsuGold, RoundedCornerShape(8.dp)),
+                        .background(TsuWhite, RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -299,7 +299,7 @@ fun NeuralRatingScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = TsuBlue),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Icon(Icons.Default.Star, null, tint = TsuGold)
+                Icon(Icons.Default.Star, null, tint = TsuWhite)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.neural_rating_submit))
             }

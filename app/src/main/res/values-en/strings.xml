@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Tuda-Suda</string>
     <string name="splash_subtitle">TSU Maps</string>
+    <string name="splash_disclaimer">Prices in the app are approximate and do not constitute a public offer.</string>
     <string name="nav_home">Home</string>
     <string name="nav_favorites">Favorites</string>
     <string name="nav_profile">Profile</string>

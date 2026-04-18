@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Tuda-Suda</string>
     <string name="splash_subtitle">Карты ТГУ</string>
+    <string name="splash_disclaimer">Цены в приложении указаны примерно\nи не являются публичной офертой</string>
 
     <string name="nav_home">Главная</string>
     <string name="nav_favorites">Избранное</string>

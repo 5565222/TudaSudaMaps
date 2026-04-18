@@ -54,7 +54,7 @@ import com.example.tudasudamaps.ml.tree.PredictionResult
 import com.example.tudasudamaps.ml.tree.TreeNode
 import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.TsuBlue
-import com.example.tudasudamaps.ui.theme.TsuGold
+import com.example.tudasudamaps.ui.theme.TsuDark
 
 private enum class TreeScreenState { INPUT, SURVEY, RESULT }
 
@@ -104,9 +104,11 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
             )
         }
     ) { paddingValues ->
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
             when (screenState) {
                 TreeScreenState.INPUT -> {
                     LazyColumn(
@@ -305,7 +307,7 @@ fun DecisionTreeScreen(appState: AppState, onBack: () -> Unit) {
                                     Box(
                                         Modifier
                                             .size(24.dp)
-                                            .background(TsuGold, RoundedCornerShape(12.dp)),
+                                            .background(TsuDark, RoundedCornerShape(12.dp)),
                                         Alignment.Center
                                     ) {
                                         Text("${index + 1}", color = Color.White, fontSize = 12.sp)

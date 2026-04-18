@@ -66,7 +66,7 @@ import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.ErrorRed
 import com.example.tudasudamaps.ui.theme.SuccessGreen
 import com.example.tudasudamaps.ui.theme.TsuBlue
-import com.example.tudasudamaps.ui.theme.TsuGold
+import com.example.tudasudamaps.ui.theme.TsuWhite
 import com.example.tudasudamaps.ui.theme.WarningOrange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -139,9 +139,11 @@ fun FoodScreen(
             )
         }
     ) { paddingValues ->
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
             when (screenState) {
                 FoodScreenState.SELECT_FOOD -> {
                     FoodSelectionContent(
@@ -595,7 +597,7 @@ private fun ResultContent(
                                     PriceLevel.High -> stringResource(R.string.rubles_three)
                                 },
                                 fontSize = 11.sp,
-                                color = TsuGold,
+                                color = TsuWhite,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(

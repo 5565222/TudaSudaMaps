@@ -39,7 +39,7 @@ import com.example.tudasudamaps.models.FoodPlace
 import com.example.tudasudamaps.state.AppState
 import com.example.tudasudamaps.ui.theme.ErrorRed
 import com.example.tudasudamaps.ui.theme.SuccessGreen
-import com.example.tudasudamaps.ui.theme.TsuGold
+import com.example.tudasudamaps.ui.theme.TsuWhite
 
 @Composable
 fun HomeScreen(
@@ -192,13 +192,13 @@ fun PlaceCard(
                         Icon(
                             Icons.Default.Star,
                             contentDescription = null,
-                            tint = TsuGold,
+                            tint = TsuWhite,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             String.format("%.1f", place.rating),
                             fontSize = 13.sp,
-                            color = TsuGold,
+                            color = TsuWhite,
                             fontWeight = FontWeight.Medium
                         )
                         Text(

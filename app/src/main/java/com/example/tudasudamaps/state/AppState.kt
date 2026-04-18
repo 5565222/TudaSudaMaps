@@ -129,13 +129,17 @@ class AppState(
         }
     }
 
-    fun nearestRequiredPlaces(refX: Int = userPosition?.x ?: 0, refY: Int = userPosition?.y ?: 0): List<FoodPlace> {
+    fun nearestRequiredPlaces(
+        refX: Int = userPosition?.x ?: 0,
+        refY: Int = userPosition?.y ?: 0
+    ): List<FoodPlace> {
         val chosen = mutableMapOf<Int, FoodPlace>()
         val usedPlaceIds = mutableSetOf<Int>()
         for (item in selectedFoodItems) {
             val pool = places.filter { it.id in item.idFoodPlace && it.id !in usedPlaceIds }
                 .ifEmpty { places.filter { it.id in item.idFoodPlace } }
-            val best = pool.minByOrNull { distanceTo(it, refX, refY) + opennessPenalty(it) } ?: continue
+            val best =
+                pool.minByOrNull { distanceTo(it, refX, refY) + opennessPenalty(it) } ?: continue
             chosen[best.id] = best
             usedPlaceIds.add(best.id)
         }
@@ -149,7 +153,7 @@ fun createAppState() = AppState(
     initialPlaces = listOf(
         FoodPlace(
             id = 1,
-            name = "Сибирские блины Ленина 36 1к",
+            name = "Сибирские блины Ленина 36",
             x = 563,
             y = 578,
             weekdayOpen = 9,
@@ -516,16 +520,80 @@ fun createAppState() = AppState(
         )
     ),
     initialDiningSamples = listOf(
-        DiningSample("Главный корпус", "Низкий", "Средне", "Обед", "Готов ждать", "Хорошая", "Столовая №1"),
+        DiningSample(
+            "Главный корпус",
+            "Низкий",
+            "Средне",
+            "Обед",
+            "Готов ждать",
+            "Хорошая",
+            "Столовая №1"
+        ),
         DiningSample("Главный корпус", "Низкий", "Мало", "Перекус", "Не готов", "Хорошая", "Ярче"),
-        DiningSample("Главный корпус", "Средний", "Мало", "Кофе", "Не готов", "Хорошая", "Кофе на остановке"),
-        DiningSample("Второй корпус", "Средний", "Мало", "Кофе", "Готов ждать", "Хорошая", "Starbooks"),
-        DiningSample("Второй корпус", "Низкий", "Очень мало", "Перекус", "Не готов", "Хорошая", "Автомат"),
-        DiningSample("Центр кампуса", "Средний", "Мало", "Блины", "Готов ждать", "Хорошая", "Сибирские блины"),
+        DiningSample(
+            "Главный корпус",
+            "Средний",
+            "Мало",
+            "Кофе",
+            "Не готов",
+            "Хорошая",
+            "Кофе на остановке"
+        ),
+        DiningSample(
+            "Второй корпус",
+            "Средний",
+            "Мало",
+            "Кофе",
+            "Готов ждать",
+            "Хорошая",
+            "Starbooks"
+        ),
+        DiningSample(
+            "Второй корпус",
+            "Низкий",
+            "Очень мало",
+            "Перекус",
+            "Не готов",
+            "Хорошая",
+            "Автомат"
+        ),
+        DiningSample(
+            "Центр кампуса",
+            "Средний",
+            "Мало",
+            "Блины",
+            "Готов ждать",
+            "Хорошая",
+            "Сибирские блины"
+        ),
         DiningSample("Центр кампуса", "Низкий", "Мало", "Кофе", "Не готов", "Плохая", "Starbooks"),
-        DiningSample("Остановка", "Средний", "Средне", "Блины", "Готов ждать", "Хорошая", "Сибирские блины"),
-        DiningSample("Остановка", "Без разницы", "Средне", "Обед", "Очередь не проблема", "Хорошая", "Гербарий"),
-        DiningSample("Центр кампуса", "Без разницы", "Мало", "Кофе", "Не готов", "Плохая", "Baba Roma")
+        DiningSample(
+            "Остановка",
+            "Средний",
+            "Средне",
+            "Блины",
+            "Готов ждать",
+            "Хорошая",
+            "Сибирские блины"
+        ),
+        DiningSample(
+            "Остановка",
+            "Без разницы",
+            "Средне",
+            "Обед",
+            "Очередь не проблема",
+            "Хорошая",
+            "Гербарий"
+        ),
+        DiningSample(
+            "Центр кампуса",
+            "Без разницы",
+            "Мало",
+            "Кофе",
+            "Не готов",
+            "Плохая",
+            "Baba Roma"
+        )
     ),
     diningFeatures = listOf(
         DiningFeature(

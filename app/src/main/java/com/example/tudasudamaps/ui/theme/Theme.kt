@@ -13,10 +13,10 @@ private val LightColorScheme = lightColorScheme(
     primaryContainer = LightSurfaceVariant,
     onPrimaryContainer = TsuBlue,
 
-    secondary = TsuGold,
+    secondary = TsuWhite,
     onSecondary = LightOnPrimary,
     secondaryContainer = Color(0xFFFFF3DC),
-    onSecondaryContainer = TsuGoldDark,
+    onSecondaryContainer = TsuDark,
 
     background = LightBackground,
     onBackground = LightOnBackground,
@@ -37,10 +37,10 @@ private val DarkColorScheme = darkColorScheme(
     primaryContainer = DarkSurfaceVariant,
     onPrimaryContainer = Color(0xFFB8D4F0),
 
-    secondary = TsuGold,
+    secondary = TsuWhite,
     onSecondary = DarkBackground,
     secondaryContainer = Color(0xFF3D2E00),
-    onSecondaryContainer = TsuGold,
+    onSecondaryContainer = TsuWhite,
 
     background = DarkBackground,
     onBackground = DarkOnBackground,
